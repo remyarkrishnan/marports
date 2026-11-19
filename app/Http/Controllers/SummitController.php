@@ -2,13 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\NewRegistrationAdminAlertMail;
+use App\Mail\RegistrationReceivedMail;
 use App\Models\AdvisoryBoardMember;
 use App\Models\CmsPage;
+use App\Models\CmsSetting;
 use App\Models\Registration;
 use App\Models\Speaker;
 use App\Models\Sponsor;
 use App\Models\SponsorCategory;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Inertia\Inertia;
 
 class SummitController extends Controller
@@ -325,6 +330,27 @@ class SummitController extends Controller
             'message' => $validated['message'] ?? null,
             'status' => 'confirmed',
         ]);
+
+        // Send confirmation email to attendee and alert to secretariat
+        try {
+            Mail::to($registration->email)->send(new RegistrationReceivedMail($registration));
+
+            $secretariatEmail = strtolower($registration->type ?? '') === 'awards'
+                ? CmsSetting::get('awards_email', 'awards@marportsglobal.com')
+                : CmsSetting::get('contact_email', 'jayadev@marportsglobal.com');
+
+            // Send internal alert to the secretariat desk
+            $adminMailer = Mail::to($secretariatEmail);
+            if (config('mail.from.address') && config('mail.from.address') !== $secretariatEmail) {
+                $adminMailer->bcc(config('mail.from.address'));
+            }
+            $adminMailer->send(new NewRegistrationAdminAlertMail($registration));
+        } catch (\Throwable $e) {
+            Log::error('Registration email dispatch error: '.$e->getMessage(), [
+                'registration_id' => $registration->id,
+                'email' => $registration->email,
+            ]);
+        }
 
         return back()->with('success', 'Thank you! Your submission for MARPORTS GLOBAL 2027 has been recorded (Ref #'.str_pad($registration->id, 5, '0', STR_PAD_LEFT).'). Our team from E Hub Events will contact you shortly.');
     }

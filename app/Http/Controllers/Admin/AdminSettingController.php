@@ -3,11 +3,14 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Mail\StaffUserWelcomeMail;
 use App\Models\CmsSetting;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
@@ -95,7 +98,7 @@ class AdminSettingController extends Controller
             'phone' => ['nullable', 'string', 'max:50'],
         ]);
 
-        User::create([
+        $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'role' => $validated['role'],
@@ -104,6 +107,15 @@ class AdminSettingController extends Controller
             'status' => 'active',
             'email_verified_at' => now(),
         ]);
+
+        try {
+            Mail::to($user->email)->send(new StaffUserWelcomeMail($user, $validated['password']));
+        } catch (\Throwable $e) {
+            Log::error('Failed to dispatch staff welcome email: '.$e->getMessage(), [
+                'user_id' => $user->id,
+                'email' => $user->email,
+            ]);
+        }
 
         return back()->with('success', 'New staff member added successfully.');
     }

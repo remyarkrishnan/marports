@@ -3,8 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Mail\RegistrationReceivedMail;
+use App\Mail\RegistrationStatusUpdatedMail;
 use App\Models\Registration;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -65,9 +69,21 @@ class AdminRegistrationController extends Controller
             'status' => ['required', 'string', 'in:pending,approved,rejected'],
         ]);
 
+        $previousStatus = $registration->status;
         $registration->update([
             'status' => $validated['status'],
         ]);
+
+        if ($previousStatus !== $validated['status'] && in_array($validated['status'], ['approved', 'rejected'])) {
+            try {
+                Mail::to($registration->email)->send(new RegistrationStatusUpdatedMail($registration, $validated['status']));
+            } catch (\Throwable $e) {
+                Log::error('Failed to dispatch status update email: '.$e->getMessage(), [
+                    'registration_id' => $registration->id,
+                    'status' => $validated['status'],
+                ]);
+            }
+        }
 
         return back()->with('success', "Registration status updated to {$validated['status']}.");
     }
@@ -87,7 +103,7 @@ class AdminRegistrationController extends Controller
             'message' => ['nullable', 'string'],
         ]);
 
-        Registration::create([
+        $registration = Registration::create([
             'full_name' => $validated['full_name'],
             'email' => $validated['email'],
             'phone' => $validated['phone'] ?? null,
@@ -99,6 +115,18 @@ class AdminRegistrationController extends Controller
             'type' => $validated['type'] ?? 'delegate',
             'message' => $validated['message'] ?? null,
         ]);
+
+        try {
+            if ($registration->status === 'approved') {
+                Mail::to($registration->email)->send(new RegistrationStatusUpdatedMail($registration, 'approved'));
+            } else {
+                Mail::to($registration->email)->send(new RegistrationReceivedMail($registration));
+            }
+        } catch (\Throwable $e) {
+            Log::error('Failed to dispatch manual registration email: '.$e->getMessage(), [
+                'registration_id' => $registration->id,
+            ]);
+        }
 
         return back()->with('success', 'New registration created successfully.');
     }
