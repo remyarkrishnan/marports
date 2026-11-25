@@ -40,6 +40,9 @@ class RegistrationEmailNotificationTest extends TestCase
         $this->assertDatabaseHas('registrations', [
             'full_name' => 'Capt. Alexander Vance',
             'email' => 'alexander.vance@maritime-example.com',
+            'phone' => '+91 9876543210',
+            'organization' => 'Global Marine Logistics',
+            'designation' => 'Fleet Operations Director',
             'pass_tier' => 'VIP Executive Pass',
         ]);
 
@@ -175,5 +178,72 @@ class RegistrationEmailNotificationTest extends TestCase
         $this->assertStringContainsString('Ref #00012', $html);
         $this->assertStringContainsString('VIP Executive Pass', $html);
         $this->assertStringContainsString('Taj Coromandel, Chennai', $html);
+    }
+
+    public function test_all_registration_fields_are_mandatory_including_phone_and_designation(): void
+    {
+        $response = $this->post(route('register'), []);
+
+        $response->assertSessionHasErrors([
+            'full_name',
+            'email',
+            'phone',
+            'organization',
+            'designation',
+            'pass_tier',
+        ]);
+    }
+
+    public function test_sponsor_and_awards_registrations_store_phone_number_in_database(): void
+    {
+        Mail::fake();
+
+        // Sponsor tab registration
+        $sponsorData = [
+            'type' => 'sponsor',
+            'full_name' => 'Michael Chang',
+            'email' => 'michael@singapore-logistics.com',
+            'phone' => '+65 9123 4567',
+            'organization' => 'Apex Marine Logistics',
+            'designation' => 'Regional Vice President',
+            'pass_tier' => 'Title Sponsor',
+        ];
+
+        $responseSponsor = $this->post(route('register'), $sponsorData);
+        $responseSponsor->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('registrations', [
+            'type' => 'sponsor',
+            'full_name' => 'Michael Chang',
+            'email' => 'michael@singapore-logistics.com',
+            'phone' => '+65 9123 4567',
+            'organization' => 'Apex Marine Logistics',
+            'designation' => 'Regional Vice President',
+            'pass_tier' => 'Title Sponsor',
+        ]);
+
+        // Awards tab registration
+        $awardsData = [
+            'type' => 'awards',
+            'full_name' => 'Capt. Rajesh Nair',
+            'email' => 'rajesh.nair@cochin-shipyard.org',
+            'phone' => '+91 98470 12345',
+            'organization' => 'Cochin Shipyard Limited',
+            'designation' => 'Chief General Manager',
+            'pass_tier' => 'Port Infrastructure Excellence Award',
+        ];
+
+        $responseAwards = $this->post(route('register'), $awardsData);
+        $responseAwards->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('registrations', [
+            'type' => 'awards',
+            'full_name' => 'Capt. Rajesh Nair',
+            'email' => 'rajesh.nair@cochin-shipyard.org',
+            'phone' => '+91 98470 12345',
+            'organization' => 'Cochin Shipyard Limited',
+            'designation' => 'Chief General Manager',
+            'pass_tier' => 'Port Infrastructure Excellence Award',
+        ]);
     }
 }
