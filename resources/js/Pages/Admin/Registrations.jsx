@@ -30,6 +30,8 @@ export default function Registrations({ registrations, metrics, filters }) {
   const { props } = usePage();
   const adminUrls = props?.adminUrls || {};
   const registrationsUrl = adminUrls.registrations || '/cms/registrations';
+  const authUser = props?.auth?.user;
+  const canDelete = authUser?.is_super_admin || authUser?.permissions?.includes('registrations.delete');
 
   const [search, setSearch] = useState(filters.search || '');
   const [statusFilter, setStatusFilter] = useState(filters.status || 'all');
@@ -411,13 +413,15 @@ export default function Registrations({ registrations, metrics, filters }) {
                           )}
 
                           {/* Delete */}
-                          <button
-                            onClick={() => handleDelete(reg.id, reg.full_name)}
-                            className="p-1.5 rounded-lg bg-[#070E1B] hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 transition-colors cursor-pointer"
-                            title="Delete entry"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
+                          {canDelete && (
+                            <button
+                              onClick={() => handleDelete(reg.id, reg.full_name)}
+                              className="p-1.5 rounded-lg bg-[#070E1B] hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 transition-colors cursor-pointer"
+                              title="Delete entry"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>

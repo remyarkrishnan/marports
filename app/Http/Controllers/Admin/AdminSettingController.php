@@ -21,7 +21,22 @@ class AdminSettingController extends Controller
     public function index(): Response
     {
         $currentUser = Auth::user();
-        $staffUsers = User::orderBy('created_at', 'desc')->get();
+        $staffUsers = User::orderBy('created_at', 'desc')->get()->map(function (User $u) {
+            return [
+                'id' => $u->id,
+                'name' => $u->name,
+                'first_name' => $u->first_name,
+                'last_name' => $u->last_name,
+                'email' => $u->email,
+                'phone' => $u->phone,
+                'role' => $u->role,
+                'status' => $u->status,
+                'is_super_admin' => $u->isSuperAdmin(),
+                'permissions' => $u->getAllPermissions(),
+                'has_custom_permissions' => is_array($u->permissions),
+                'created_at' => $u->created_at ? $u->created_at->format('Y-m-d') : null,
+            ];
+        });
 
         $eventSettings = [
             'event_name' => CmsSetting::get('event_name', 'MARPORTS GLOBAL 2027'),
@@ -42,7 +57,10 @@ class AdminSettingController extends Controller
 
         return Inertia::render('Admin/Settings', [
             'currentUser' => $currentUser,
+            'isSuperAdmin' => $currentUser->isSuperAdmin(),
             'staffUsers' => $staffUsers,
+            'availablePermissions' => User::PERMISSIONS,
+            'availableRoles' => ['SUPER ADMIN', 'SYSTEM ADMIN', 'EDITOR'],
             'eventSettings' => $eventSettings,
         ]);
     }
@@ -93,10 +111,16 @@ class AdminSettingController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'role' => ['required', 'string', 'in:SYSTEM ADMIN,EDITOR'],
+            'role' => ['required', 'string', 'in:SUPER ADMIN,SYSTEM ADMIN,EDITOR'],
             'password' => ['required', 'string', 'min:8'],
             'phone' => ['nullable', 'string', 'max:50'],
+            'permissions' => ['nullable', 'array'],
+            'permissions.*' => ['string', Rule::in(array_keys(User::PERMISSIONS))],
         ]);
+
+        if ($validated['role'] === 'SUPER ADMIN' && ! Auth::user()->isSuperAdmin()) {
+            return back()->withErrors(['error' => 'Only a Super Admin can create another Super Admin account.']);
+        }
 
         $user = User::create([
             'name' => $validated['name'],
@@ -105,6 +129,7 @@ class AdminSettingController extends Controller
             'password' => Hash::make($validated['password']),
             'phone' => $validated['phone'] ?? null,
             'status' => 'active',
+            'permissions' => $validated['role'] === 'SUPER ADMIN' ? null : ($validated['permissions'] ?? null),
             'email_verified_at' => now(),
         ]);
 
@@ -120,10 +145,45 @@ class AdminSettingController extends Controller
         return back()->with('success', 'New staff member added successfully.');
     }
 
+    public function updateUserPermissions(Request $request, User $user)
+    {
+        if (! Auth::user()->isSuperAdmin()) {
+            return back()->withErrors(['error' => 'Only a Super Admin can configure user roles and permissions.']);
+        }
+
+        $validated = $request->validate([
+            'role' => ['required', 'string', 'in:SUPER ADMIN,SYSTEM ADMIN,EDITOR'],
+            'permissions' => ['nullable', 'array'],
+            'permissions.*' => ['string', Rule::in(array_keys(User::PERMISSIONS))],
+        ]);
+
+        // Prevent Super Admin from demoting themselves if they are the current user
+        if ($user->id === Auth::id() && $validated['role'] !== 'SUPER ADMIN') {
+            return back()->withErrors(['error' => 'You cannot revoke your own Super Admin privileges.']);
+        }
+
+        $user->update([
+            'role' => $validated['role'],
+            'permissions' => $validated['role'] === 'SUPER ADMIN' ? null : ($validated['permissions'] ?? []),
+        ]);
+
+        return back()->with('success', "Permissions and role for {$user->name} updated successfully.");
+    }
+
     public function destroyStaffUser(User $user)
     {
         if ($user->id === Auth::id()) {
             return back()->withErrors(['error' => 'You cannot delete your own active administrator account.']);
+        }
+
+        if ($user->isSuperAdmin()) {
+            if (! Auth::user()->isSuperAdmin()) {
+                return back()->withErrors(['error' => 'Only a Super Admin can delete another Super Admin account.']);
+            }
+
+            if (User::where('role', 'SUPER ADMIN')->count() <= 1) {
+                return back()->withErrors(['error' => 'Cannot delete the only Super Admin account in the system.']);
+            }
         }
 
         $user->delete();

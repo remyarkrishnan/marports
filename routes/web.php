@@ -35,54 +35,69 @@ Route::get('/login', fn () => redirect()->route('admin.login'))->name('login');
 // CMS Protected Routes
 Route::middleware('auth')->prefix('cms')->name('admin.')->group(function () {
     // Dashboard Overview
-    Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/', [AdminDashboardController::class, 'index'])->middleware('permission:dashboard')->name('dashboard');
 
     // Registrations Management
-    Route::get('/registrations', [AdminRegistrationController::class, 'index'])->name('registrations');
-    Route::post('/registrations', [AdminRegistrationController::class, 'store'])->name('registrations.store');
-    Route::put('/registrations/{registration}/status', [AdminRegistrationController::class, 'updateStatus'])->name('registrations.status');
-    Route::delete('/registrations/{registration}', [AdminRegistrationController::class, 'destroy'])->name('registrations.destroy');
-    Route::get('/registrations-export', [AdminRegistrationController::class, 'export'])->name('registrations.export');
+    Route::middleware('permission:registrations')->group(function () {
+        Route::get('/registrations', [AdminRegistrationController::class, 'index'])->name('registrations');
+        Route::post('/registrations', [AdminRegistrationController::class, 'store'])->name('registrations.store');
+        Route::put('/registrations/{registration}/status', [AdminRegistrationController::class, 'updateStatus'])->name('registrations.status');
+        Route::delete('/registrations/{registration}', [AdminRegistrationController::class, 'destroy'])->middleware('permission:registrations.delete')->name('registrations.destroy');
+        Route::get('/registrations-export', [AdminRegistrationController::class, 'export'])->name('registrations.export');
+    });
 
     // Website Pages & Studio
-    Route::get('/pages', [AdminPageController::class, 'index'])->name('pages');
-    Route::put('/pages/{page}', [AdminPageController::class, 'update'])->name('pages.update');
-    Route::post('/pages/{page}/toggle-status', [AdminPageController::class, 'toggleStatus'])->name('pages.toggle_status');
-    Route::get('/studio/{page}', [AdminPageController::class, 'studio'])->name('pages.studio');
-    Route::post('/studio/{page}', [AdminPageController::class, 'saveStudio'])->name('pages.studio.save');
+    Route::middleware('permission:pages')->group(function () {
+        Route::get('/pages', [AdminPageController::class, 'index'])->name('pages');
+        Route::put('/pages/{page}', [AdminPageController::class, 'update'])->name('pages.update');
+        Route::post('/pages/{page}/toggle-status', [AdminPageController::class, 'toggleStatus'])->name('pages.toggle_status');
+        Route::get('/studio/{page}', [AdminPageController::class, 'studio'])->name('pages.studio');
+        Route::post('/studio/{page}', [AdminPageController::class, 'saveStudio'])->name('pages.studio.save');
+    });
 
     // Sponsors & Partners
-    Route::get('/sponsors', [AdminSponsorController::class, 'index'])->name('sponsors');
-    Route::post('/sponsors', [AdminSponsorController::class, 'store'])->name('sponsors.store');
-    Route::post('/sponsors/categories', [AdminSponsorController::class, 'storeCategory'])->name('sponsors.categories.store');
-    Route::put('/sponsors/categories/{category}', [AdminSponsorController::class, 'updateCategory'])->name('sponsors.categories.update');
-    Route::delete('/sponsors/categories/{category}', [AdminSponsorController::class, 'destroyCategory'])->name('sponsors.categories.destroy');
-    Route::post('/sponsors/{sponsor}', [AdminSponsorController::class, 'update'])->name('sponsors.update');
-    Route::post('/sponsors/{sponsor}/toggle-active', [AdminSponsorController::class, 'toggleActive'])->name('sponsors.toggle_active');
-    Route::delete('/sponsors/{sponsor}', [AdminSponsorController::class, 'destroy'])->name('sponsors.destroy');
+    Route::middleware('permission:sponsors')->group(function () {
+        Route::get('/sponsors', [AdminSponsorController::class, 'index'])->name('sponsors');
+        Route::post('/sponsors', [AdminSponsorController::class, 'store'])->name('sponsors.store');
+        Route::post('/sponsors/categories', [AdminSponsorController::class, 'storeCategory'])->name('sponsors.categories.store');
+        Route::put('/sponsors/categories/{category}', [AdminSponsorController::class, 'updateCategory'])->name('sponsors.categories.update');
+        Route::delete('/sponsors/categories/{category}', [AdminSponsorController::class, 'destroyCategory'])->name('sponsors.categories.destroy');
+        Route::post('/sponsors/{sponsor}', [AdminSponsorController::class, 'update'])->name('sponsors.update');
+        Route::post('/sponsors/{sponsor}/toggle-active', [AdminSponsorController::class, 'toggleActive'])->name('sponsors.toggle_active');
+        Route::delete('/sponsors/{sponsor}', [AdminSponsorController::class, 'destroy'])->name('sponsors.destroy');
+    });
 
     // Industry Thought Leaders / Panel Members & Speakers
-    Route::get('/panel-members', [AdminSpeakerController::class, 'index'])->name('speakers');
-    Route::get('/speakers', fn () => redirect()->route('admin.speakers'));
-    Route::post('/panel-members', [AdminSpeakerController::class, 'store'])->name('speakers.store');
-    Route::post('/panel-members/{speaker}', [AdminSpeakerController::class, 'update'])->name('speakers.update');
-    Route::post('/panel-members/{speaker}/toggle-active', [AdminSpeakerController::class, 'toggleActive'])->name('speakers.toggle_active');
-    Route::delete('/panel-members/{speaker}', [AdminSpeakerController::class, 'destroy'])->name('speakers.destroy');
+    Route::middleware('permission:speakers')->group(function () {
+        Route::get('/panel-members', [AdminSpeakerController::class, 'index'])->name('speakers');
+        Route::get('/speakers', fn () => redirect()->route('admin.speakers'));
+        Route::post('/panel-members', [AdminSpeakerController::class, 'store'])->name('speakers.store');
+        Route::post('/panel-members/{speaker}', [AdminSpeakerController::class, 'update'])->name('speakers.update');
+        Route::post('/panel-members/{speaker}/toggle-active', [AdminSpeakerController::class, 'toggleActive'])->name('speakers.toggle_active');
+        Route::delete('/panel-members/{speaker}', [AdminSpeakerController::class, 'destroy'])->name('speakers.destroy');
+    });
 
     // Advisory Board 2027 Members
-    Route::get('/advisory-board', [AdminAdvisoryBoardController::class, 'index'])->name('advisory_board');
-    Route::post('/advisory-board', [AdminAdvisoryBoardController::class, 'store'])->name('advisory_board.store');
-    Route::post('/advisory-board/{member}', [AdminAdvisoryBoardController::class, 'update'])->name('advisory_board.update');
-    Route::post('/advisory-board/{member}/toggle-active', [AdminAdvisoryBoardController::class, 'toggleActive'])->name('advisory_board.toggle_active');
-    Route::delete('/advisory-board/{member}', [AdminAdvisoryBoardController::class, 'destroy'])->name('advisory_board.destroy');
+    Route::middleware('permission:advisory_board')->group(function () {
+        Route::get('/advisory-board', [AdminAdvisoryBoardController::class, 'index'])->name('advisory_board');
+        Route::post('/advisory-board', [AdminAdvisoryBoardController::class, 'store'])->name('advisory_board.store');
+        Route::post('/advisory-board/{member}', [AdminAdvisoryBoardController::class, 'update'])->name('advisory_board.update');
+        Route::post('/advisory-board/{member}/toggle-active', [AdminAdvisoryBoardController::class, 'toggleActive'])->name('advisory_board.toggle_active');
+        Route::delete('/advisory-board/{member}', [AdminAdvisoryBoardController::class, 'destroy'])->name('advisory_board.destroy');
+    });
 
     // System Settings & Profile
     Route::get('/settings', [AdminSettingController::class, 'index'])->name('settings');
     Route::put('/settings/profile', [AdminSettingController::class, 'updateProfile'])->name('settings.profile');
     Route::put('/settings/password', [AdminSettingController::class, 'updatePassword'])->name('settings.password');
-    Route::post('/settings/users', [AdminSettingController::class, 'storeStaffUser'])->name('settings.users.store');
-    Route::delete('/settings/users/{user}', [AdminSettingController::class, 'destroyStaffUser'])->name('settings.users.destroy');
-    Route::put('/settings/event', [AdminSettingController::class, 'updateEventSettings'])->name('settings.event');
+    Route::put('/settings/event', [AdminSettingController::class, 'updateEventSettings'])->middleware('permission:settings.event')->name('settings.event');
+
+    // Super Admin Staff Management & Permissions
+    Route::middleware('permission:settings.users')->group(function () {
+        Route::post('/settings/users', [AdminSettingController::class, 'storeStaffUser'])->name('settings.users.store');
+        Route::put('/settings/users/{user}/permissions', [AdminSettingController::class, 'updateUserPermissions'])->name('settings.users.permissions');
+        Route::delete('/settings/users/{user}', [AdminSettingController::class, 'destroyStaffUser'])->name('settings.users.destroy');
+    });
 });
 
 // Route aliases for /new/ sub-directory compatibility

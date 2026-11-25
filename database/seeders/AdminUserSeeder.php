@@ -13,7 +13,24 @@ class AdminUserSeeder extends Seeder
      */
     public function run(): void
     {
-        // Primary Administrator (matching old site credentials)
+        // 1. Dedicated Super Administrator with full unrestricted access
+        User::updateOrCreate(
+            ['email' => 'superadmin@marportsglobal.com'],
+            [
+                'name' => 'Super Administrator',
+                'first_name' => 'Super',
+                'last_name' => 'Admin',
+                'email' => 'superadmin@marportsglobal.com',
+                'password' => Hash::make('SuperAdmin2027!'),
+                'phone' => '+91 9633958465',
+                'role' => 'SUPER ADMIN',
+                'status' => 'active',
+                'permissions' => null,
+                'email_verified_at' => now(),
+            ]
+        );
+
+        // 2. Existing Administrator (Kept strictly as SYSTEM ADMIN, not Super Admin)
         User::updateOrCreate(
             ['email' => 'admin@marportsglobal.com'],
             [
@@ -25,11 +42,12 @@ class AdminUserSeeder extends Seeder
                 'phone' => '+91 9633958465',
                 'role' => 'SYSTEM ADMIN',
                 'status' => 'active',
+                'permissions' => null,
                 'email_verified_at' => now(),
             ]
         );
 
-        // Secondary Staff User (Editor)
+        // 3. Secondary Staff User (Content Editor with standard module permissions)
         User::updateOrCreate(
             ['email' => 'editor@marportsglobal.com'],
             [
@@ -41,6 +59,14 @@ class AdminUserSeeder extends Seeder
                 'phone' => '+91 9876543210',
                 'role' => 'EDITOR',
                 'status' => 'active',
+                'permissions' => [
+                    'dashboard',
+                    'registrations',
+                    'pages',
+                    'speakers',
+                    'advisory_board',
+                    'sponsors',
+                ],
                 'email_verified_at' => now(),
             ]
         );

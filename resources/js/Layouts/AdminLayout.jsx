@@ -34,36 +34,42 @@ export default function AdminLayout({ children, title, subtitle, headerActions }
       label: 'Dashboard',
       href: adminUrls.dashboard || '/cms',
       icon: LayoutDashboard,
+      permission: 'dashboard',
       active: url.endsWith('/cms') || url.endsWith('/cms/'),
     },
     {
       label: 'Registrations',
       href: adminUrls.registrations || '/cms/registrations',
       icon: ClipboardList,
+      permission: 'registrations',
       active: url.includes('/cms/registrations'),
     },
     {
       label: 'Website Pages',
       href: adminUrls.pages || '/cms/pages',
       icon: Layers,
+      permission: 'pages',
       active: url.includes('/cms/pages'),
     },
     {
       label: 'Panel Members',
       href: adminUrls.speakers || '/cms/panel-members',
       icon: Users,
+      permission: 'speakers',
       active: url.includes('/cms/panel-members') || url.includes('/cms/speakers'),
     },
     {
       label: 'Advisory Board',
       href: adminUrls.advisory_board || '/cms/advisory-board',
       icon: Award,
+      permission: 'advisory_board',
       active: url.includes('/cms/advisory-board'),
     },
     {
       label: 'Sponsors & Partners',
       href: adminUrls.sponsors || '/cms/sponsors',
       icon: Handshake,
+      permission: 'sponsors',
       active: url.includes('/cms/sponsors'),
     },
     {
@@ -73,6 +79,15 @@ export default function AdminLayout({ children, title, subtitle, headerActions }
       active: url.includes('/cms/settings'),
     },
   ];
+
+  const hasPermission = (permissionKey) => {
+    if (!user) return false;
+    if (user.is_super_admin) return true;
+    if (!permissionKey) return true;
+    return Array.isArray(user.permissions) && user.permissions.includes(permissionKey);
+  };
+
+  const visibleNavItems = navItems.filter((item) => hasPermission(item.permission));
 
   const handleLogout = (e) => {
     e.preventDefault();
@@ -128,7 +143,7 @@ export default function AdminLayout({ children, title, subtitle, headerActions }
             <div className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
               Navigation
             </div>
-            {navItems.map((item) => {
+            {visibleNavItems.map((item) => {
               const Icon = item.icon;
               return (
                 <Link

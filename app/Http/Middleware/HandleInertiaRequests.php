@@ -46,6 +46,8 @@ class HandleInertiaRequests extends Middleware
                     'email' => $request->user()->email,
                     'role' => $request->user()->role,
                     'phone' => $request->user()->phone,
+                    'is_super_admin' => $request->user()->isSuperAdmin(),
+                    'permissions' => $request->user()->getAllPermissions(),
                 ] : null,
             ],
             'flash' => [
