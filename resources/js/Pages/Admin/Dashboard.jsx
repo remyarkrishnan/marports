@@ -222,7 +222,7 @@ export default function Dashboard({
             <div className="p-5 border-b border-[#152747] flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-semibold text-white">Latest Attendee Inquiries</h3>
-                <p className="text-xs text-slate-400 mt-0.5">Most recent delegate and sponsor submissions</p>
+                <p className="text-xs text-slate-400 mt-0.5">Most recent delegate and partner submissions</p>
               </div>
               <Link
                 href={adminUrls.registrations || '/cms/registrations'}

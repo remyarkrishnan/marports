@@ -21,7 +21,7 @@ export default function ReadyToJoinSection({ eventDetails, onOpenRegister }) {
               Ready to Join Us?
             </h2>
             <p className="text-xs sm:text-base text-white/75 font-medium leading-relaxed">
-              Register now or contact us for sponsorship opportunities
+              Register now or contact us for partnership opportunities
             </p>
           </div>
 
@@ -65,12 +65,12 @@ export default function ReadyToJoinSection({ eventDetails, onOpenRegister }) {
                     Contact Us
                   </h3>
                   <p className="text-xs sm:text-sm text-white/70 leading-relaxed mb-6">
-                    For sponsorship inquiries and event information
+                    For partnership inquiries and event information
                   </p>
                 </div>
 
                 <div className="pt-4 border-t border-white/10 flex items-center justify-between text-xs font-bold text-[#F0D9A0]">
-                  <span>Sponsorship Inquiries</span>
+                  <span>Partnership Inquiries</span>
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </div>
               </div>

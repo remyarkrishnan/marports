@@ -32,7 +32,7 @@
                                 Hello {{ $user->name }},
                             </h2>
                             <p style="margin: 0 0 20px 0; font-size: 14px; line-height: 1.6; color: #334155;">
-                                An administrative staff account has been created for you on the <strong>MARPORTS GLOBAL 2027</strong> Content Management System. You can now log in to manage registrations, speakers, sponsors, and site settings.
+                                An administrative staff account has been created for you on the <strong>MARPORTS GLOBAL 2027</strong> Content Management System. You can now log in to manage registrations, speakers, partners, and site settings.
                             </p>
 
                             <!-- Credentials Box -->

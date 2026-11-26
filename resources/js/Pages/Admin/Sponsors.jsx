@@ -60,20 +60,20 @@ export default function Sponsors({ sponsors = [], metrics = {}, existingTypes = 
     description: '',
   });
 
-  // Common preset sponsor types
+  // Common preset partner types
   const defaultTypes = [
     'Strategic Partner',
-    'Gold Sponsor',
-    'Registration Area Sponsor',
-    'Badge and Lanyard Sponsor',
-    'Lunch & Coffee Sponsor',
-    'Conference Session Sponsor',
-    'Table Top Sponsor',
-    'Associate Sponsor',
+    'Gold Partner',
+    'Registration Area Partner',
+    'Badge and Lanyard Partner',
+    'Lunch & Coffee Partner',
+    'Conference Session Partner',
+    'Table Top Partner',
+    'Associate Partner',
     'Promoting Organisation',
     'Lead Maritime Partner',
     'Technology Partner',
-    'Gala Dinner Sponsor',
+    'Gala Dinner Partner',
   ];
 
   /**
@@ -401,8 +401,8 @@ export default function Sponsors({ sponsors = [], metrics = {}, existingTypes = 
 
   return (
     <AdminLayout
-      title="Sponsors & Partners"
-      subtitle="Manage summit sponsors, partner organisations, display tiers and logo placements"
+      title="Partners"
+      subtitle="Manage summit partners, partner organisations, display tiers and logo placements"
       headerActions={
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -434,7 +434,7 @@ export default function Sponsors({ sponsors = [], metrics = {}, existingTypes = 
             className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#22C55E] to-[#16A34A] hover:from-[#1eb855] hover:to-[#158f41] text-[#0A1E3F] font-bold text-xs uppercase tracking-wider flex items-center gap-2 shadow-lg shadow-emerald-500/20 transition-all cursor-pointer"
           >
             <Plus className="w-4 h-4" />
-            <span>Add Sponsor / Partner</span>
+            <span>Add Partner</span>
           </button>
         </div>
       }
@@ -1015,10 +1015,10 @@ export default function Sponsors({ sponsors = [], metrics = {}, existingTypes = 
                 <div>
                   <h3 className="text-base font-bold text-white">
                     {editingSponsor
-                      ? 'Edit Sponsor / Partner'
+                      ? 'Edit Partner'
                       : targetRowTier
-                      ? `Add Sponsor to Row #${targetRowTier}`
-                      : 'Add New Sponsor / Partner'}
+                      ? `Add Partner to Row #${targetRowTier}`
+                      : 'Add New Partner'}
                   </h3>
                   <p className="text-xs text-slate-400">
                     {targetRowTier && !editingSponsor
@@ -1055,7 +1055,7 @@ export default function Sponsors({ sponsors = [], metrics = {}, existingTypes = 
               <div>
                 <div className="flex items-center justify-between mb-1">
                   <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider">
-                    Sponsor Type / Category <span className="text-rose-400">*</span>
+                    Partner Type / Category <span className="text-rose-400">*</span>
                   </label>
                   <button
                     type="button"
@@ -1195,7 +1195,7 @@ export default function Sponsors({ sponsors = [], metrics = {}, existingTypes = 
                   required
                 />
                 <p className="mt-1 text-[11px] text-slate-400">
-                  ⚡ <strong>Sponsors with the same sort order appear in the same row</strong> on the website.
+                  ⚡ <strong>Partners with the same sort order appear in the same row</strong> on the website.
                 </p>
               </div>
 
@@ -1310,7 +1310,7 @@ export default function Sponsors({ sponsors = [], metrics = {}, existingTypes = 
                   className="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-xs font-bold text-white transition-all shadow-md cursor-pointer flex items-center gap-1.5"
                 >
                   <Save className="w-3.5 h-3.5" />
-                  <span>{form.processing ? 'Saving...' : editingSponsor ? 'Update Sponsor' : 'Add Sponsor'}</span>
+                  <span>{form.processing ? 'Saving...' : editingSponsor ? 'Update Partner' : 'Add Partner'}</span>
                 </button>
               </div>
             </form>
@@ -1327,7 +1327,7 @@ export default function Sponsors({ sponsors = [], metrics = {}, existingTypes = 
             </div>
 
             <div className="text-center">
-              <h4 className="text-base font-bold text-white">Delete Sponsor?</h4>
+              <h4 className="text-base font-bold text-white">Delete Partner?</h4>
               <p className="text-xs text-slate-300 mt-1">
                 Are you sure you want to delete{' '}
                 <strong className="text-white font-bold">{deleteConfirmSponsor.name}</strong>?

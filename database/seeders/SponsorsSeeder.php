@@ -24,22 +24,22 @@ class SponsorsSeeder extends Seeder
                 'is_active' => true,
             ],
 
-            // Tier 2: Gold Sponsor (sort_order: 2)
+            // Tier 2: Gold Partner (sort_order: 2)
             [
-                'name' => 'AS Gold Sponsor',
-                'type' => 'Gold Sponsor',
-                'description' => 'Lead Maritime Partner & Gold Sponsor',
+                'name' => 'AS Gold Partner',
+                'type' => 'Gold Partner',
+                'description' => 'Lead Maritime Partner & Gold Partner',
                 'logo' => '/new/images/sponsors/sponsor_1788931598_whatsapp-image-2026-09-09-at-102744.jpeg',
                 'website_url' => 'https://india.globalpsa.com/',
                 'sort_order' => 2,
                 'is_active' => true,
             ],
 
-            // Tier 3: Registration Area Sponsor & Badge and Lanyard Sponsor (sort_order: 3 -> appear together in row 3)
+            // Tier 3: Registration Area Partner & Badge and Lanyard Partner (sort_order: 3 -> appear together in row 3)
             [
                 'name' => 'Mazagon Dock Shipbuilders Limited',
-                'type' => 'Registration Area Sponsor',
-                'description' => 'Lead Maritime Partner & Registration Area Sponsor',
+                'type' => 'Registration Area Partner',
+                'description' => 'Lead Maritime Partner & Registration Area Partner',
                 'logo' => '/new/images/sponsors/mazagon-dock-logo.jpg',
                 'website_url' => 'https://mazagondock.in/',
                 'sort_order' => 3,
@@ -47,18 +47,18 @@ class SponsorsSeeder extends Seeder
             ],
             [
                 'name' => 'Algihaz Marine Contractors',
-                'type' => 'Badge and Lanyard Sponsor',
-                'description' => 'Badge and Lanyard Sponsor',
+                'type' => 'Badge and Lanyard Partner',
+                'description' => 'Badge and Lanyard Partner',
                 'logo' => '/new/images/sponsors/algihaz-logo.png',
                 'website_url' => 'https://algihazmarine.com/',
                 'sort_order' => 3,
                 'is_active' => true,
             ],
 
-            // Tier 4: Lunch & Coffee Sponsors & Conference Session Sponsor (sort_order: 4)
+            // Tier 4: Lunch & Coffee Partners & Conference Session Partner (sort_order: 4)
             [
                 'name' => 'ABS Marine Services Ltd',
-                'type' => 'Lunch & Coffee Sponsor',
+                'type' => 'Lunch & Coffee Partner',
                 'description' => 'Ship Management, Coastal Operations & Marine Services',
                 'logo' => '/new/images/sponsors/abs-marine-services-logo.jpg',
                 'website_url' => 'https://absmarine.com/',
@@ -67,7 +67,7 @@ class SponsorsSeeder extends Seeder
             ],
             [
                 'name' => 'GRSE (Garden Reach Shipbuilders & Engineers)',
-                'type' => 'Lunch & Coffee Sponsor',
+                'type' => 'Lunch & Coffee Partner',
                 'description' => 'Premier Defence Shipyard of India',
                 'logo' => '/new/images/sponsors/grse-logo.jpg',
                 'website_url' => 'https://grse.in/',
@@ -76,18 +76,18 @@ class SponsorsSeeder extends Seeder
             ],
             [
                 'name' => 'Sankri Maritime Solutions Pvt Ltd',
-                'type' => 'Conference Session Sponsor',
-                'description' => 'Conference Session Sponsor for MARPORTS GLOBAL 2027',
+                'type' => 'Conference Session Partner',
+                'description' => 'Conference Session Partner for MARPORTS GLOBAL 2027',
                 'logo' => '/new/images/sponsors/sankri-maritime-logo.svg',
                 'website_url' => null,
                 'sort_order' => 4,
                 'is_active' => true,
             ],
 
-            // Tier 5: Table Top Sponsor (sort_order: 5 -> row below Lunch & Coffee Sponsors)
+            // Tier 5: Table Top Partner (sort_order: 5 -> row below Lunch & Coffee Partners)
             [
                 'name' => 'Nirmon Marine & Offshore Design Pvt Ltd',
-                'type' => 'Table Top Sponsor',
+                'type' => 'Table Top Partner',
                 'description' => 'Specialized Naval Architecture & Offshore Design',
                 'logo' => '/new/images/sponsors/nirmon-marine-logo.jpg',
                 'website_url' => 'https://www.nirmondesign.com/',
@@ -95,10 +95,10 @@ class SponsorsSeeder extends Seeder
                 'is_active' => true,
             ],
 
-            // Tier 6: Associate Sponsors (sort_order: 6)
+            // Tier 6: Associate Partners (sort_order: 6)
             [
                 'name' => 'KNK Ship Management',
-                'type' => 'Associate Sponsor',
+                'type' => 'Associate Partner',
                 'description' => 'Global Fleet Manning, Ship Technical & Crew Management',
                 'logo' => '/new/images/sponsors/knk-ship-management-logo.jpg',
                 'website_url' => 'https://knkshipping.co.in/',
@@ -107,7 +107,7 @@ class SponsorsSeeder extends Seeder
             ],
             [
                 'name' => 'Core Axis Maritime Solutions L.L.C',
-                'type' => 'Associate Sponsor',
+                'type' => 'Associate Partner',
                 'description' => 'Commercial Advisory & Marine Engineering Solutions',
                 'logo' => '/new/images/sponsors/core-axis-maritime-logo.jpg',
                 'website_url' => 'https://coreaxismaritime.com/',

@@ -193,7 +193,7 @@ export default function Navbar({ onOpenRegister, menuLabels = {} }) {
               onClick={() => onOpenRegister('sponsor')}
               className="text-xs font-semibold uppercase tracking-wider text-[#F0D9A0] hover:text-white px-3 py-2 transition-colors border border-[#D9A441]/30 rounded-lg hover:border-[#D9A441]"
             >
-              Become a Sponsor
+              Become a Partner
             </button>
 
             <button
@@ -307,7 +307,7 @@ export default function Navbar({ onOpenRegister, menuLabels = {} }) {
                 }}
                 className="w-full py-2.5 rounded-xl border border-[#D9A441]/40 text-[#F0D9A0] font-semibold text-center uppercase text-xs"
               >
-                Become a Sponsor
+                Become a Partner
               </button>
             </div>
           </div>

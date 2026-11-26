@@ -15,8 +15,8 @@ class BadgeAndLanyardSponsorSeeder extends Seeder
         $sponsor = Sponsor::updateOrCreate(
             ['name' => 'Algihaz Marine Contractors'],
             [
-                'type' => 'Badge and Lanyard Sponsor',
-                'description' => 'Badge and Lanyard Sponsor',
+                'type' => 'Badge and Lanyard Partner',
+                'description' => 'Badge and Lanyard Partner',
                 'logo' => '/new/images/sponsors/algihaz-logo.png',
                 'website_url' => 'https://algihazmarine.com/',
                 'sort_order' => 2,

@@ -17,7 +17,7 @@ export default function RegistrationModal({ isOpen, onClose, initialType = 'dele
     organization: '',
     designation: '',
     industry: 'Maritime & Port Logistics',
-    pass_tier: initialTab === 'sponsor' ? 'Sponsor Portfolio' : initialTab === 'awards' ? 'Awards Nomination' : 'VIP Executive Pass',
+    pass_tier: initialTab === 'sponsor' ? 'Partner Portfolio' : initialTab === 'awards' ? 'Awards Nomination' : 'VIP Executive Pass',
     message: '',
   });
 
@@ -27,7 +27,7 @@ export default function RegistrationModal({ isOpen, onClose, initialType = 'dele
       setData((prev) => ({
         ...prev,
         type: active,
-        pass_tier: active === 'sponsor' ? 'Sponsor Portfolio' : active === 'awards' ? 'Awards Nomination' : 'VIP Executive Pass',
+        pass_tier: active === 'sponsor' ? 'Partner Portfolio' : active === 'awards' ? 'Awards Nomination' : 'VIP Executive Pass',
       }));
     }
   }, [isOpen, defaultType, initialType]);
@@ -35,7 +35,7 @@ export default function RegistrationModal({ isOpen, onClose, initialType = 'dele
   const handleTabChange = (newType) => {
     let defaultTier = 'VIP Executive Pass';
     if (newType === 'sponsor') {
-      defaultTier = 'Sponsor Portfolio';
+      defaultTier = 'Partner Portfolio';
     } else if (newType === 'awards') {
       defaultTier = 'Awards Nomination';
     }
@@ -165,7 +165,7 @@ export default function RegistrationModal({ isOpen, onClose, initialType = 'dele
                   </span>
                   <h2 className="font-serif-heading text-2xl sm:text-3xl font-extrabold text-white mt-2">
                     {data.type === 'sponsor'
-                      ? 'Sponsorship & Partner Inquiry'
+                      ? 'Partnership Inquiry'
                       : data.type === 'awards'
                       ? 'Excellence Awards Nomination'
                       : 'Register for MARPORTS 2027'}
@@ -202,7 +202,7 @@ export default function RegistrationModal({ isOpen, onClose, initialType = 'dele
                           : 'text-white/70 hover:text-white'
                       }`}
                     >
-                      Sponsor
+                      Partner
                     </button>
                     <button
                       type="button"
@@ -335,7 +335,7 @@ export default function RegistrationModal({ isOpen, onClose, initialType = 'dele
                     <div>
                       <label className="block text-[11px] font-bold text-white/80 uppercase tracking-wider mb-1">
                         {data.type === 'sponsor'
-                          ? 'Sponsorship Category'
+                          ? 'Partnership Category'
                           : data.type === 'awards'
                           ? 'Award Nomination Category'
                           : 'Pass Tier Selection'}{' '}
@@ -358,11 +358,11 @@ export default function RegistrationModal({ isOpen, onClose, initialType = 'dele
                           )}
                           {data.type === 'sponsor' && (
                             <>
-                              <option value="Sponsor Portfolio">Sponsorship & Exhibition Inquiry (General)</option>
-                              <option value="Title Sponsor">Title Sponsor / Principal Partner</option>
+                              <option value="Partner Portfolio">Partnership & Exhibition Inquiry (General)</option>
+                              <option value="Title Partner">Title Partner / Principal Partner</option>
                               <option value="Diamond Partner">Diamond Partner</option>
                               <option value="Platinum Partner">Platinum Partner</option>
-                              <option value="Gold Sponsor">Gold Sponsor</option>
+                              <option value="Gold Partner">Gold Partner</option>
                               <option value="Strategic Partner">Strategic Partner</option>
                               <option value="Technology Partner">Technology Partner</option>
                               <option value="Exhibition Booth Partner">Exhibition Booth Partner</option>
@@ -393,7 +393,7 @@ export default function RegistrationModal({ isOpen, onClose, initialType = 'dele
                     {processing
                       ? 'Submitting Details...'
                       : data.type === 'sponsor'
-                      ? 'Submit Sponsorship Inquiry'
+                      ? 'Submit Partnership Inquiry'
                       : data.type === 'awards'
                       ? 'Submit Award Nomination'
                       : 'Complete Pass Registration'}

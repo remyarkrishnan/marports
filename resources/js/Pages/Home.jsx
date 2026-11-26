@@ -492,7 +492,7 @@ export default function Home({
                   onClick={() => handleOpenRegister('sponsor')}
                   className="px-8 py-4 rounded-xl border border-[#D9A441]/60 hover:border-[#D9A441] text-[#F0D9A0] hover:text-white font-bold text-xs uppercase tracking-widest bg-white/5 hover:bg-white/10 transition-all flex items-center gap-2 hover:-translate-y-1 shadow-lg hover:shadow-[#D9A441]/15"
                 >
-                  Become a Sponsor
+                  Become a Partner
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </motion.div>

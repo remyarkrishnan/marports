@@ -155,7 +155,7 @@ class SponsorManagementTest extends TestCase
         $sponsor = Sponsor::where('name', 'Sankri Maritime Solutions Pvt Ltd')->first();
         $this->assertNotNull($sponsor);
         $this->assertEquals(4, $sponsor->sort_order);
-        $this->assertEquals('Conference Session Sponsor', $sponsor->type);
+        $this->assertEquals('Conference Session Partner', $sponsor->type);
         $this->assertStringContainsString('sankri-maritime-logo.svg', $sponsor->logo);
     }
 

@@ -154,7 +154,7 @@ export default function Registrations({ registrations, metrics, filters }) {
   return (
     <AdminLayout
       title="Registration Hub"
-      subtitle="Manage delegates, VIPs, sponsors, and award nominations stored in MySQL"
+      subtitle="Manage delegates, VIPs, partners, and award nominations stored in MySQL"
       headerActions={
         <div className="flex items-center gap-2">
           <a
@@ -671,7 +671,7 @@ export default function Registrations({ registrations, metrics, filters }) {
                     <option value="Standard Delegate Pass">Standard Delegate Pass</option>
                     <option value="VIP Executive Pass">VIP Executive Pass</option>
                     <option value="Speaker Pass">Speaker Pass</option>
-                    <option value="Sponsor Tier">Sponsor Tier</option>
+                    <option value="Partner Tier">Partner Tier</option>
                     <option value="Startup Pitch">Startup Pitch</option>
                   </select>
                 </div>
@@ -699,7 +699,7 @@ export default function Registrations({ registrations, metrics, filters }) {
                   >
                     <option value="delegate">Delegate</option>
                     <option value="speaker">Speaker</option>
-                    <option value="sponsor">Sponsor</option>
+                    <option value="sponsor">Partner</option>
                     <option value="awards">Awards</option>
                   </select>
                 </div>

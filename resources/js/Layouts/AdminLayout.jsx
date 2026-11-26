@@ -66,7 +66,7 @@ export default function AdminLayout({ children, title, subtitle, headerActions }
       active: url.includes('/cms/advisory-board'),
     },
     {
-      label: 'Sponsors & Partners',
+      label: 'Partners',
       href: adminUrls.sponsors || '/cms/sponsors',
       icon: Handshake,
       permission: 'sponsors',

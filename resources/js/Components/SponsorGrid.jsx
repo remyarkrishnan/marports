@@ -291,7 +291,7 @@ export default function SponsorGrid({ sponsors, onOpenRegister }) {
       <div className="max-w-[1480px] mx-auto px-4 sm:px-6 md:px-10 lg:px-12 relative z-10">
         <ScrollReveal className="text-center max-w-3xl mx-auto mb-16">
           <span className="inline-block text-xs font-bold uppercase tracking-[0.25em] text-[#0E4B75] bg-[#0E4B75]/10 px-4 py-1.5 rounded-full mb-3 border border-[#0E4B75]/20">
-            OUR SPONSORS & PARTNERS
+            OUR PARTNERS
           </span>
           <h2 className="font-serif-heading text-3xl sm:text-4xl font-extrabold text-[#0A1E3F] mb-4">
             Partnering With Industry Leaders
@@ -336,12 +336,15 @@ export default function SponsorGrid({ sponsors, onOpenRegister }) {
                         const isGoldOrReg =
                           /gold|premier|registration|badge|lanyard/i.test(group.category) ||
                           rowOrder <= 3;
+                        const cleanCategory = (group.category || 'Partner')
+                          .replace(/sponsors/gi, 'Partners')
+                          .replace(/sponsor/gi, 'Partner');
                         const title =
                           group.sponsors.length > 1 &&
-                          !group.category.endsWith('s') &&
-                          !group.category.endsWith('S')
-                            ? `${group.category}s`
-                            : group.category;
+                          !cleanCategory.endsWith('s') &&
+                          !cleanCategory.endsWith('S')
+                            ? `${cleanCategory}s`
+                            : cleanCategory;
 
                         return (
                           <div key={gIdx} className="flex flex-col items-center">
@@ -386,11 +389,14 @@ export default function SponsorGrid({ sponsors, onOpenRegister }) {
               }
 
               // CASE B: SINGLE CATEGORY IN THIS ROW
-              const categoryName = distinctCategories[0] || 'Sponsor';
-              const tier = getTierForRow(rowOrder, categoryName);
+              const rawCategoryName = distinctCategories[0] || 'Partner';
+              const categoryName = rawCategoryName
+                .replace(/sponsors/gi, 'Partners')
+                .replace(/sponsor/gi, 'Partner');
+              const tier = getTierForRow(rowOrder, rawCategoryName);
               const count = row.length;
               const isGoldOrReg =
-                /strategic|gold|premier|registration|badge|lanyard/i.test(categoryName) ||
+                /strategic|gold|premier|registration|badge|lanyard/i.test(rawCategoryName) ||
                 rowOrder <= 3;
 
               const title =
@@ -533,18 +539,18 @@ export default function SponsorGrid({ sponsors, onOpenRegister }) {
                 </ScrollReveal>
               )}
 
-              {/* 2. Gold Sponsor Fallback */}
+              {/* 2. Gold Partner Fallback */}
               {((sponsors?.gold && sponsors.gold.length > 0) || (sponsors?.premier && sponsors.premier.length > 0)) && (
                 <ScrollReveal className="text-center">
                   <div className="inline-flex items-center gap-2 mb-4 px-4 py-1.5 bg-[#D9A441]/20 border border-[#D9A441]/50 rounded-full text-xs font-bold uppercase tracking-wider text-[#0A1E3F]">
                     <Sparkles className="w-3.5 h-3.5 text-[#D9A441]" />
-                    {((sponsors?.gold?.length || 0) + (sponsors?.premier?.length || 0)) > 1 ? 'Gold Sponsors' : 'Gold Sponsor'}
+                    {((sponsors?.gold?.length || 0) + (sponsors?.premier?.length || 0)) > 1 ? 'Gold Partners' : 'Gold Partner'}
                   </div>
                   <div className="max-w-lg mx-auto">
                     {[...(sponsors?.gold || []), ...(sponsors?.premier || [])].map((s, idx) => (
                       <SingleSponsorCard
                         key={idx}
-                        sponsor={{ name: s.name, type: s.role || 'Gold Sponsor', logo: s.logo, website_url: s.website_url }}
+                        sponsor={{ name: s.name, type: s.role || 'Gold Partner', logo: s.logo, website_url: s.website_url }}
                         tier="gold"
                       />
                     ))}
@@ -552,24 +558,24 @@ export default function SponsorGrid({ sponsors, onOpenRegister }) {
                 </ScrollReveal>
               )}
 
-              {/* 3. Registration Area Sponsor & Badge and Lanyard Sponsor Fallback */}
+              {/* 3. Registration Area Partner & Badge and Lanyard Partner Fallback */}
               {((sponsors?.registration && sponsors.registration.length > 0) || (sponsors?.badge_lanyard && sponsors.badge_lanyard.length > 0)) && (
                 <ScrollReveal className="space-y-4">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto items-stretch">
-                    {/* Left: Registration Area Sponsor */}
+                    {/* Left: Registration Area Partner */}
                     {sponsors?.registration && sponsors.registration.length > 0 && (
                       <div className="flex flex-col items-center">
                         <div className="text-center mb-4">
                           <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest px-4 py-1.5 rounded-full border shadow-xs text-[#0A1E3F] bg-[#D9A441]/20 border-[#D9A441]/50">
                             <Sparkles className="w-3.5 h-3.5 text-[#D9A441]" />
-                            Registration Area Sponsor
+                            Registration Area Partner
                           </span>
                         </div>
                         <div className="w-full flex-1 flex flex-col justify-center">
                           {sponsors.registration.map((s, idx) => (
                             <SingleSponsorCard
                               key={idx}
-                              sponsor={{ name: s.name, type: s.role, logo: s.logo, website_url: s.website_url }}
+                              sponsor={{ name: s.name, type: s.role || 'Registration Area Partner', logo: s.logo, website_url: s.website_url }}
                               tier="registration"
                             />
                           ))}
@@ -577,20 +583,20 @@ export default function SponsorGrid({ sponsors, onOpenRegister }) {
                       </div>
                     )}
 
-                    {/* Right: Badge and Lanyard Sponsor */}
+                    {/* Right: Badge and Lanyard Partner */}
                     {sponsors?.badge_lanyard && sponsors.badge_lanyard.length > 0 && (
                       <div className="flex flex-col items-center">
                         <div className="text-center mb-4">
                           <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest px-4 py-1.5 rounded-full border shadow-xs text-[#0A1E3F] bg-[#D9A441]/20 border-[#D9A441]/50">
                             <Sparkles className="w-3.5 h-3.5 text-[#D9A441]" />
-                            Badge and Lanyard Sponsor
+                            Badge and Lanyard Partner
                           </span>
                         </div>
                         <div className="w-full flex-1 flex flex-col justify-center">
                           {sponsors.badge_lanyard.map((s, idx) => (
                             <SingleSponsorCard
                               key={idx}
-                              sponsor={{ name: s.name, type: s.role, logo: s.logo, website_url: s.website_url }}
+                              sponsor={{ name: s.name, type: s.role || 'Badge and Lanyard Partner', logo: s.logo, website_url: s.website_url }}
                               tier="registration"
                             />
                           ))}
@@ -601,7 +607,7 @@ export default function SponsorGrid({ sponsors, onOpenRegister }) {
                 </ScrollReveal>
               )}
 
-              {/* 4. Lunch & Coffee Sponsors & Conference Session Sponsor Fallback */}
+              {/* 4. Lunch & Coffee Partners & Conference Session Partner Fallback */}
               {((sponsors?.lunch_coffee && sponsors.lunch_coffee.length > 0) || (sponsors?.conference_session && sponsors.conference_session.length > 0)) && (
                 <ScrollReveal className="space-y-4">
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-6xl mx-auto items-stretch">
@@ -611,7 +617,7 @@ export default function SponsorGrid({ sponsors, onOpenRegister }) {
                         <div className="text-center mb-4">
                           <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest px-4 py-1.5 rounded-full border shadow-xs text-[#0A1E3F] bg-[#1D63ED]/15 border-[#1D63ED]/40">
                             <Sparkles className="w-3.5 h-3.5 text-[#1D63ED]" />
-                            {sponsors.lunch_coffee.length > 1 ? 'Lunch & Coffee Sponsors' : 'Lunch & Coffee Sponsor'}
+                            {sponsors.lunch_coffee.length > 1 ? 'Lunch & Coffee Partners' : 'Lunch & Coffee Partner'}
                           </span>
                         </div>
                         <div className={`w-full flex-1 ${
@@ -622,7 +628,7 @@ export default function SponsorGrid({ sponsors, onOpenRegister }) {
                           {sponsors.lunch_coffee.map((s, idx) => (
                             <SingleSponsorCard
                               key={idx}
-                              sponsor={{ name: s.name, type: s.role, logo: s.logo, website_url: s.website_url }}
+                              sponsor={{ name: s.name, type: s.role || 'Lunch & Coffee Partner', logo: s.logo, website_url: s.website_url }}
                               tier="lunch"
                             />
                           ))}
@@ -630,13 +636,13 @@ export default function SponsorGrid({ sponsors, onOpenRegister }) {
                       </div>
                     )}
 
-                    {/* Right: Conference Session Sponsor */}
+                    {/* Right: Conference Session Partner */}
                     {sponsors?.conference_session && sponsors.conference_session.length > 0 && (
                       <div className="flex flex-col items-center">
                         <div className="text-center mb-4">
                           <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest px-4 py-1.5 rounded-full border shadow-xs text-[#0A1E3F] bg-[#1D63ED]/15 border-[#1D63ED]/40">
                             <Sparkles className="w-3.5 h-3.5 text-[#1D63ED]" />
-                            {sponsors.conference_session.length > 1 ? 'Conference Session Sponsors' : 'Conference Session Sponsor'}
+                            {sponsors.conference_session.length > 1 ? 'Conference Session Partners' : 'Conference Session Partner'}
                           </span>
                         </div>
                         <div className={`w-full flex-1 ${
@@ -647,7 +653,7 @@ export default function SponsorGrid({ sponsors, onOpenRegister }) {
                           {sponsors.conference_session.map((s, idx) => (
                             <SingleSponsorCard
                               key={idx}
-                              sponsor={{ name: s.name, type: s.role, logo: s.logo, website_url: s.website_url }}
+                              sponsor={{ name: s.name, type: s.role || 'Conference Session Partner', logo: s.logo, website_url: s.website_url }}
                               tier="lunch"
                             />
                           ))}
@@ -658,18 +664,18 @@ export default function SponsorGrid({ sponsors, onOpenRegister }) {
                 </ScrollReveal>
               )}
 
-              {/* 5. Table Top Sponsor Fallback */}
+              {/* 5. Table Top Partner Fallback */}
               {sponsors?.table_top && sponsors.table_top.length > 0 && (
                 <ScrollReveal className="space-y-4">
                   <div className="max-w-5xl mx-auto">
                     <h3 className="font-serif-heading text-lg sm:text-xl font-bold text-[#0A1E3F] text-center mb-4">
-                      {sponsors.table_top.length > 1 ? 'Table Top Sponsors' : 'Table Top Sponsor'}
+                      {sponsors.table_top.length > 1 ? 'Table Top Partners' : 'Table Top Partner'}
                     </h3>
                     <div className="bg-white rounded-3xl p-6 sm:p-7 shadow-sm border border-slate-100 flex flex-wrap items-center justify-center gap-6">
                       {sponsors.table_top.map((s, idx) => (
                         <div key={idx} className="w-full max-w-[260px] sm:max-w-[310px] md:max-w-[330px]">
                           <SingleSponsorCard
-                            sponsor={{ name: s.name, type: s.role, logo: s.logo, website_url: s.website_url }}
+                            sponsor={{ name: s.name, type: s.role || 'Table Top Partner', logo: s.logo, website_url: s.website_url }}
                             tier="tabletop"
                           />
                         </div>
@@ -679,18 +685,18 @@ export default function SponsorGrid({ sponsors, onOpenRegister }) {
                 </ScrollReveal>
               )}
 
-              {/* 6. Associate Sponsors Fallback */}
+              {/* 6. Associate Partners Fallback */}
               {sponsors?.associate && sponsors.associate.length > 0 && (
                 <ScrollReveal className="space-y-4">
                   <div className="max-w-5xl mx-auto">
                     <h3 className="font-serif-heading text-lg sm:text-xl font-bold text-[#0A1E3F] text-center mb-4">
-                      Associate Sponsors
+                      Associate Partners
                     </h3>
                     <div className="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-100 flex flex-wrap items-center justify-center gap-5 sm:gap-6">
                       {sponsors.associate.map((s, idx) => (
                         <div key={idx} className="w-full max-w-[220px] sm:max-w-[270px] md:max-w-[290px]">
                           <SingleSponsorCard
-                            sponsor={{ name: s.name, type: s.role, logo: s.logo, website_url: s.website_url }}
+                            sponsor={{ name: s.name, type: s.role || 'Associate Partner', logo: s.logo, website_url: s.website_url }}
                             tier="associate"
                           />
                         </div>
@@ -738,7 +744,7 @@ export default function SponsorGrid({ sponsors, onOpenRegister }) {
               onClick={() => onOpenRegister('sponsor')}
               className="px-6 py-3 rounded-xl bg-gradient-to-r from-[#D9A441] to-[#F0D9A0] text-[#0A1E3F] font-bold text-xs uppercase tracking-wider hover:shadow-lg transition-all shrink-0 cursor-pointer"
             >
-              Become a Sponsor
+              Become a Partner
             </button>
           </div>
         </ScrollReveal>

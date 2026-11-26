@@ -170,33 +170,33 @@ class SummitController extends Controller
                 return $group->values();
             })->toArray();
         } else {
-            // Fallback default sponsors
+            // Fallback default partners
             $sponsors = [
                 'strategic' => [
                     ['name' => 'Directorate General of Maritime Administration', 'role' => 'Strategic Partner', 'tag' => 'DGMA', 'logo' => '/new/images/sponsors/directorate-general-of-maritime-administration.jpg', 'website_url' => 'https://dgshipping.gov.in/'],
                 ],
                 'gold' => [
-                    ['name' => 'AS Gold Sponsor', 'role' => 'Gold Sponsor', 'tag' => 'AS', 'logo' => '/new/images/sponsors/sponsor_1788931598_whatsapp-image-2026-09-09-at-102744.jpeg', 'website_url' => 'https://india.globalpsa.com/'],
+                    ['name' => 'AS Gold Partner', 'role' => 'Gold Partner', 'tag' => 'AS', 'logo' => '/new/images/sponsors/sponsor_1788931598_whatsapp-image-2026-09-09-at-102744.jpeg', 'website_url' => 'https://india.globalpsa.com/'],
                 ],
                 'registration' => [
-                    ['name' => 'Mazagon Dock Shipbuilders Limited', 'role' => 'Registration Area Sponsor', 'tag' => 'MDSL', 'logo' => '/new/images/sponsors/mazagon-dock-logo.jpg', 'website_url' => 'https://mazagondock.in/'],
+                    ['name' => 'Mazagon Dock Shipbuilders Limited', 'role' => 'Registration Area Partner', 'tag' => 'MDSL', 'logo' => '/new/images/sponsors/mazagon-dock-logo.jpg', 'website_url' => 'https://mazagondock.in/'],
                 ],
                 'badge_lanyard' => [
-                    ['name' => 'Algihaz Marine Contractors', 'role' => 'Badge and Lanyard Sponsor', 'tag' => 'AMC', 'logo' => '/new/images/sponsors/algihaz-logo.png', 'website_url' => 'https://algihazmarine.com/'],
+                    ['name' => 'Algihaz Marine Contractors', 'role' => 'Badge and Lanyard Partner', 'tag' => 'AMC', 'logo' => '/new/images/sponsors/algihaz-logo.png', 'website_url' => 'https://algihazmarine.com/'],
                 ],
                 'lunch_coffee' => [
-                    ['name' => 'ABS Marine Services Ltd', 'role' => 'Lunch & Coffee Sponsor', 'tag' => 'ABS', 'logo' => '/new/images/sponsors/abs-marine-services-logo.jpg', 'website_url' => 'https://absmarine.com/'],
-                    ['name' => 'GRSE (Garden Reach Shipbuilders & Engineers)', 'role' => 'Lunch & Coffee Sponsor', 'tag' => 'GRSE', 'logo' => '/new/images/sponsors/grse-logo.jpg', 'website_url' => 'https://grse.in/'],
+                    ['name' => 'ABS Marine Services Ltd', 'role' => 'Lunch & Coffee Partner', 'tag' => 'ABS', 'logo' => '/new/images/sponsors/abs-marine-services-logo.jpg', 'website_url' => 'https://absmarine.com/'],
+                    ['name' => 'GRSE (Garden Reach Shipbuilders & Engineers)', 'role' => 'Lunch & Coffee Partner', 'tag' => 'GRSE', 'logo' => '/new/images/sponsors/grse-logo.jpg', 'website_url' => 'https://grse.in/'],
                 ],
                 'conference_session' => [
-                    ['name' => 'Sankri Maritime Solutions Pvt Ltd', 'role' => 'Conference Session Sponsor', 'tag' => 'SANKRI', 'logo' => '/new/images/sponsors/sankri-maritime-logo.svg', 'website_url' => null],
+                    ['name' => 'Sankri Maritime Solutions Pvt Ltd', 'role' => 'Conference Session Partner', 'tag' => 'SANKRI', 'logo' => '/new/images/sponsors/sankri-maritime-logo.svg', 'website_url' => null],
                 ],
                 'table_top' => [
-                    ['name' => 'Nirmon Marine & Offshore Design Pvt Ltd', 'role' => 'Table Top Sponsor', 'tag' => 'NIRMON', 'logo' => '/new/images/sponsors/nirmon-marine-logo.jpg', 'website_url' => 'https://www.nirmondesign.com/'],
+                    ['name' => 'Nirmon Marine & Offshore Design Pvt Ltd', 'role' => 'Table Top Partner', 'tag' => 'NIRMON', 'logo' => '/new/images/sponsors/nirmon-marine-logo.jpg', 'website_url' => 'https://www.nirmondesign.com/'],
                 ],
                 'associate' => [
-                    ['name' => 'KNK Ship Management', 'role' => 'Associate Sponsor', 'tag' => 'KNK', 'logo' => '/new/images/sponsors/knk-ship-management-logo.jpg', 'website_url' => 'https://knkshipping.co.in/'],
-                    ['name' => 'Core Axis Maritime Solutions L.L.C', 'role' => 'Associate Sponsor', 'tag' => 'CORE AXIS', 'logo' => '/new/images/sponsors/core-axis-maritime-logo.jpg', 'website_url' => 'https://coreaxismaritime.com/'],
+                    ['name' => 'KNK Ship Management', 'role' => 'Associate Partner', 'tag' => 'KNK', 'logo' => '/new/images/sponsors/knk-ship-management-logo.jpg', 'website_url' => 'https://knkshipping.co.in/'],
+                    ['name' => 'Core Axis Maritime Solutions L.L.C', 'role' => 'Associate Partner', 'tag' => 'CORE AXIS', 'logo' => '/new/images/sponsors/core-axis-maritime-logo.jpg', 'website_url' => 'https://coreaxismaritime.com/'],
                 ],
                 'promoting' => [
                     ['name' => 'Port of Rotterdam', 'role' => 'Promoting Organisation', 'tag' => 'ROTTERDAM', 'logo' => '/new/images/sponsors/port-of-rotterdam-logo.png', 'website_url' => 'https://www.portofrotterdam.com/en'],
@@ -314,7 +314,7 @@ class SummitController extends Controller
             'designation' => 'required|string|max:255',
             'industry' => 'nullable|string|max:255',
             'pass_tier' => 'required|string|max:255',
-            'type' => 'nullable|string|in:delegate,sponsor,awards',
+            'type' => 'nullable|string|in:delegate,sponsor,partner,awards',
             'message' => 'nullable|string',
         ], [
             'full_name.required' => 'Full Name is required.',

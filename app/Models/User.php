@@ -59,8 +59,8 @@ class User extends Authenticatable
         ],
         'sponsors' => [
             'key' => 'sponsors',
-            'name' => 'Sponsors & Partners',
-            'description' => 'Manage sponsor categories, logos, and partner tiers',
+            'name' => 'Partners',
+            'description' => 'Manage partner categories, logos, and partner tiers',
             'group' => 'Commercial & Partners',
         ],
         'settings.event' => [

@@ -15,8 +15,8 @@ class ConferenceSessionSponsorSeeder extends Seeder
         Sponsor::updateOrCreate(
             ['name' => 'Sankri Maritime Solutions Pvt Ltd'],
             [
-                'type' => 'Conference Session Sponsor',
-                'description' => 'Conference Session Sponsor for MARPORTS GLOBAL 2027',
+                'type' => 'Conference Session Partner',
+                'description' => 'Conference Session Partner for MARPORTS GLOBAL 2027',
                 'logo' => '/new/images/sponsors/sankri-maritime-logo.svg',
                 'website_url' => null,
                 'sort_order' => 4,

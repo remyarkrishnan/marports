@@ -84,7 +84,7 @@
                                     We regret to inform you that due to capacity limits at Taj Coromandel for the selected pass tier, we are unable to confirm your pass reservation at this time. Your profile has been placed on our standby waitlist.
                                 </p>
                                 <p style="margin: 0 0 25px 0; font-size: 14px; line-height: 1.6; color: #475569;">
-                                    Should additional seating or sponsor guest allocations become available, our secretariat will reach out to you directly.
+                                    Should additional seating or partner guest allocations become available, our secretariat will reach out to you directly.
                                 </p>
                             @endif
 
