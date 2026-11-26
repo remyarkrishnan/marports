@@ -17,11 +17,42 @@ class AdminRegistrationController extends Controller
 {
     public function index(Request $request): Response
     {
+        return $this->renderList($request, $request->query('type', 'all'));
+    }
+
+    public function delegates(Request $request): Response
+    {
+        return $this->renderList($request, 'delegate');
+    }
+
+    public function partners(Request $request): Response
+    {
+        return $this->renderList($request, 'partner');
+    }
+
+    public function awards(Request $request): Response
+    {
+        return $this->renderList($request, 'awards');
+    }
+
+    protected function renderList(Request $request, string $type = 'all'): Response
+    {
         $statusFilter = $request->query('status', 'all');
         $search = $request->query('search', '');
         $sort = $request->query('sort', 'newest');
 
         $query = Registration::query();
+
+        // Filter by category type
+        if ($type === 'delegate') {
+            $query->where(function ($q) {
+                $q->whereIn('type', ['delegate', 'speaker'])->orWhereNull('type');
+            });
+        } elseif ($type === 'partner') {
+            $query->whereIn('type', ['partner', 'sponsor']);
+        } elseif ($type === 'awards') {
+            $query->whereIn('type', ['awards', 'award']);
+        }
 
         if ($statusFilter && $statusFilter !== 'all') {
             $query->where('status', $statusFilter);
@@ -33,7 +64,8 @@ class AdminRegistrationController extends Controller
                     ->orWhere('email', 'like', "%{$search}%")
                     ->orWhere('organization', 'like', "%{$search}%")
                     ->orWhere('designation', 'like', "%{$search}%")
-                    ->orWhere('pass_tier', 'like', "%{$search}%");
+                    ->orWhere('pass_tier', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%");
             });
         }
 
@@ -45,26 +77,53 @@ class AdminRegistrationController extends Controller
 
         $registrations = $query->paginate(25)->withQueryString();
 
+        // Scoped base query for status counts of the active category
+        $metricsBase = Registration::query();
+        if ($type === 'delegate') {
+            $metricsBase->where(function ($q) {
+                $q->whereIn('type', ['delegate', 'speaker'])->orWhereNull('type');
+            });
+        } elseif ($type === 'partner') {
+            $metricsBase->whereIn('type', ['partner', 'sponsor']);
+        } elseif ($type === 'awards') {
+            $metricsBase->whereIn('type', ['awards', 'award']);
+        }
+
         $metrics = [
-            'total' => Registration::count(),
-            'pending' => Registration::where('status', 'pending')->count(),
-            'approved' => Registration::where('status', 'approved')->count(),
-            'rejected' => Registration::where('status', 'rejected')->count(),
+            'total' => (clone $metricsBase)->count(),
+            'pending' => (clone $metricsBase)->where('status', 'pending')->count(),
+            'approved' => (clone $metricsBase)->where('status', 'approved')->count(),
+            'rejected' => (clone $metricsBase)->where('status', 'rejected')->count(),
+            'unique_orgs' => (clone $metricsBase)->distinct('organization')->count('organization'),
+            'with_phone' => (clone $metricsBase)->whereNotNull('phone')->where('phone', '!=', '')->count(),
+            'with_notes' => (clone $metricsBase)->whereNotNull('message')->where('message', '!=', '')->count(),
+            'count_delegates' => Registration::where(function ($q) {
+                $q->whereIn('type', ['delegate', 'speaker'])->orWhereNull('type');
+            })->count(),
+            'count_partners' => Registration::whereIn('type', ['partner', 'sponsor'])->count(),
+            'count_awards' => Registration::whereIn('type', ['awards', 'award'])->count(),
+            'count_all' => Registration::count(),
         ];
 
         return Inertia::render('Admin/Registrations', [
             'registrations' => $registrations,
             'metrics' => $metrics,
+            'currentType' => $type,
             'filters' => [
                 'status' => $statusFilter,
                 'search' => $search,
                 'sort' => $sort,
+                'type' => $type,
             ],
         ]);
     }
 
     public function updateStatus(Request $request, Registration $registration)
     {
+        if (! in_array($registration->type, ['delegate', 'speaker', null], true)) {
+            return back()->with('error', 'Only delegate registrations support accept or reject status updates.');
+        }
+
         $validated = $request->validate([
             'status' => ['required', 'string', 'in:pending,approved,rejected'],
         ]);
@@ -142,8 +201,19 @@ class AdminRegistrationController extends Controller
     {
         $statusFilter = $request->query('status', 'all');
         $search = $request->query('search', '');
+        $type = $request->query('type', 'all');
 
         $query = Registration::query();
+
+        if ($type === 'delegate') {
+            $query->where(function ($q) {
+                $q->whereIn('type', ['delegate', 'speaker'])->orWhereNull('type');
+            });
+        } elseif ($type === 'partner') {
+            $query->whereIn('type', ['partner', 'sponsor']);
+        } elseif ($type === 'awards') {
+            $query->whereIn('type', ['awards', 'award']);
+        }
 
         if ($statusFilter && $statusFilter !== 'all') {
             $query->where('status', $statusFilter);
@@ -158,10 +228,11 @@ class AdminRegistrationController extends Controller
         }
 
         $registrations = $query->orderBy('created_at', 'desc')->get();
+        $filenamePrefix = in_array($type, ['delegate', 'partner', 'awards']) ? "_{$type}s" : '';
 
         $headers = [
             'Content-Type' => 'text/csv; charset=UTF-8',
-            'Content-Disposition' => 'attachment; filename="marports_registrations_'.date('Y-m-d_His').'.csv"',
+            'Content-Disposition' => 'attachment; filename="marports'.$filenamePrefix.'_registrations_'.date('Y-m-d_His').'.csv"',
             'Pragma' => 'no-cache',
             'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
             'Expires' => '0',

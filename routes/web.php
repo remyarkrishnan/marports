@@ -40,6 +40,9 @@ Route::middleware('auth')->prefix('cms')->name('admin.')->group(function () {
     // Registrations Management
     Route::middleware('permission:registrations')->group(function () {
         Route::get('/registrations', [AdminRegistrationController::class, 'index'])->name('registrations');
+        Route::get('/registrations/delegates', [AdminRegistrationController::class, 'delegates'])->name('registrations.delegates');
+        Route::get('/registrations/partners', [AdminRegistrationController::class, 'partners'])->name('registrations.partners');
+        Route::get('/registrations/awards', [AdminRegistrationController::class, 'awards'])->name('registrations.awards');
         Route::post('/registrations', [AdminRegistrationController::class, 'store'])->name('registrations.store');
         Route::put('/registrations/{registration}/status', [AdminRegistrationController::class, 'updateStatus'])->name('registrations.status');
         Route::delete('/registrations/{registration}', [AdminRegistrationController::class, 'destroy'])->middleware('permission:registrations.delete')->name('registrations.destroy');

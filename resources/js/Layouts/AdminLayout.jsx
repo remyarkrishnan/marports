@@ -18,6 +18,9 @@ import {
   Handshake,
   Users,
   Award,
+  ChevronDown,
+  UserCheck,
+  Trophy,
 } from 'lucide-react';
 
 export default function AdminLayout({ children, title, subtitle, headerActions }) {
@@ -26,8 +29,11 @@ export default function AdminLayout({ children, title, subtitle, headerActions }
   const user = auth?.user;
 
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [regMenuOpen, setRegMenuOpen] = useState(true);
 
   const adminUrls = props?.adminUrls || {};
+
+  const isRegActive = url.includes('/cms/registrations');
 
   const navItems = [
     {
@@ -38,11 +44,30 @@ export default function AdminLayout({ children, title, subtitle, headerActions }
       active: url.endsWith('/cms') || url.endsWith('/cms/'),
     },
     {
-      label: 'Registrations',
-      href: adminUrls.registrations || '/cms/registrations',
+      label: 'Registration',
       icon: ClipboardList,
       permission: 'registrations',
-      active: url.includes('/cms/registrations'),
+      active: isRegActive,
+      children: [
+        {
+          label: 'Delegates',
+          href: adminUrls.registrationsDelegates || '/cms/registrations/delegates',
+          icon: UserCheck,
+          active: url.includes('/cms/registrations/delegates') || (url === '/cms/registrations' && !url.includes('/partners') && !url.includes('/awards')),
+        },
+        {
+          label: 'Partners',
+          href: adminUrls.registrationsPartners || '/cms/registrations/partners',
+          icon: Handshake,
+          active: url.includes('/cms/registrations/partners'),
+        },
+        {
+          label: 'Awards',
+          href: adminUrls.registrationsAwards || '/cms/registrations/awards',
+          icon: Trophy,
+          active: url.includes('/cms/registrations/awards'),
+        },
+      ],
     },
     {
       label: 'Website Pages',
@@ -145,6 +170,56 @@ export default function AdminLayout({ children, title, subtitle, headerActions }
             </div>
             {visibleNavItems.map((item) => {
               const Icon = item.icon;
+
+              if (item.children) {
+                return (
+                  <div key={item.label} className="space-y-1">
+                    <button
+                      type="button"
+                      onClick={() => setRegMenuOpen(!regMenuOpen)}
+                      className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-all cursor-pointer ${
+                        item.active
+                          ? 'bg-[#112344] text-white font-semibold'
+                          : 'text-slate-300 hover:bg-[#112344] hover:text-white'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <Icon className={`w-4 h-4 ${item.active ? 'text-[#22C55E]' : 'text-slate-400'}`} />
+                        <span>{item.label}</span>
+                      </div>
+                      <ChevronDown
+                        className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${
+                          regMenuOpen ? 'rotate-180 text-[#22C55E]' : ''
+                        }`}
+                      />
+                    </button>
+
+                    {regMenuOpen && (
+                      <div className="pl-3 py-1 space-y-1 border-l-2 border-[#1E3A68] ml-4.5">
+                        {item.children.map((child) => {
+                          const ChildIcon = child.icon;
+                          return (
+                            <Link
+                              key={child.href}
+                              href={child.href}
+                              onClick={() => setMobileOpen(false)}
+                              className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-all ${
+                                child.active
+                                  ? 'bg-[#22C55E] text-[#0A1E3F] font-bold shadow-xs'
+                                  : 'text-slate-400 hover:bg-[#112344] hover:text-slate-200'
+                              }`}
+                            >
+                              <ChildIcon className={`w-3.5 h-3.5 ${child.active ? 'text-[#0A1E3F]' : 'text-slate-400'}`} />
+                              <span>{child.label}</span>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              }
+
               return (
                 <Link
                   key={item.href}
