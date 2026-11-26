@@ -133,15 +133,30 @@ class AdminRegistrationController extends Controller
             'status' => $validated['status'],
         ]);
 
+        $emailSent = false;
+        $emailError = null;
+
         if ($previousStatus !== $validated['status'] && in_array($validated['status'], ['approved', 'rejected'])) {
             try {
                 Mail::to($registration->email)->send(new RegistrationStatusUpdatedMail($registration, $validated['status']));
+                $emailSent = true;
             } catch (\Throwable $e) {
+                $emailError = $e->getMessage();
                 Log::error('Failed to dispatch status update email: '.$e->getMessage(), [
                     'registration_id' => $registration->id,
                     'status' => $validated['status'],
                 ]);
             }
+        }
+
+        if ($emailSent) {
+            $action = $validated['status'] === 'approved' ? 'approved' : 'declined';
+
+            return back()->with('success', "Registration {$action} successfully. Notification email sent to {$registration->email}.");
+        }
+
+        if ($emailError) {
+            return back()->with('error', "Status updated to {$validated['status']}, but email delivery failed: {$emailError}");
         }
 
         return back()->with('success', "Registration status updated to {$validated['status']}.");

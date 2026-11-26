@@ -88,7 +88,8 @@ class RegistrationEmailNotificationTest extends TestCase
 
         Mail::assertSent(RegistrationStatusUpdatedMail::class, function (RegistrationStatusUpdatedMail $mail) {
             return $mail->hasTo('sunita.sharma@port-tech.org')
-                && $mail->status === 'approved';
+                && $mail->status === 'approved'
+                && count($mail->attachments()) === 1;
         });
     }
 
