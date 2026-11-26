@@ -45,10 +45,18 @@ class AdminSponsorController extends Controller
             Sponsor::distinct()->pluck('type')->filter()
         )->unique()->values();
 
+        $existingSubCategories = Sponsor::whereNotNull('sub_category')
+            ->where('sub_category', '!=', '')
+            ->distinct()
+            ->orderBy('sub_category')
+            ->pluck('sub_category')
+            ->values();
+
         return Inertia::render('Admin/Sponsors', [
             'sponsors' => $sponsors,
             'metrics' => $metrics,
             'existingTypes' => $existingTypes,
+            'existingSubCategories' => $existingSubCategories,
             'categories' => $categories,
         ]);
     }
@@ -118,6 +126,7 @@ class AdminSponsorController extends Controller
     {
         $validated = $request->validate([
             'type' => ['required', 'string', 'max:255'],
+            'sub_category' => ['nullable', 'string', 'max:255'],
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:1000'],
             'website_url' => ['nullable', 'string', 'max:500'],
@@ -152,6 +161,7 @@ class AdminSponsorController extends Controller
 
         Sponsor::create([
             'type' => $validated['type'],
+            'sub_category' => ! empty($validated['sub_category']) ? trim($validated['sub_category']) : null,
             'name' => $validated['name'],
             'description' => $validated['description'] ?? null,
             'website_url' => $validated['website_url'] ?? null,
@@ -175,6 +185,7 @@ class AdminSponsorController extends Controller
     {
         $validated = $request->validate([
             'type' => ['required', 'string', 'max:255'],
+            'sub_category' => ['nullable', 'string', 'max:255'],
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:1000'],
             'website_url' => ['nullable', 'string', 'max:500'],
@@ -193,6 +204,7 @@ class AdminSponsorController extends Controller
 
         $updateData = [
             'type' => $validated['type'],
+            'sub_category' => ! empty($validated['sub_category']) ? trim($validated['sub_category']) : null,
             'name' => $validated['name'],
             'description' => $validated['description'] ?? null,
             'website_url' => $validated['website_url'] ?? null,

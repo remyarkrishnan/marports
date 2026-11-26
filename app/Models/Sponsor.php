@@ -17,6 +17,7 @@ class Sponsor extends Model
      */
     protected $fillable = [
         'type',
+        'sub_category',
         'name',
         'logo',
         'description',

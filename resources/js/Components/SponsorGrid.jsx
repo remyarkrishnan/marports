@@ -56,7 +56,13 @@ export function getTierForRow(rowOrder, type) {
   return 'compact';
 }
 
-function SingleSponsorCard({ sponsor, tier, size = 'default', isRegistrationArea = false }) {
+function SingleSponsorCard({
+  sponsor,
+  tier,
+  size = 'default',
+  isRegistrationArea = false,
+  hasRowSubCategory = false,
+}) {
   const [imgFailed, setImgFailed] = useState(false);
   const hasLogo = sponsor.logo && !imgFailed;
 
@@ -71,8 +77,9 @@ function SingleSponsorCard({ sponsor, tier, size = 'default', isRegistrationArea
 
   const effectiveTier = isRegistrationArea ? 'registration' : getSponsorTier(sponsor, tier || size);
 
-  // 1. STRATEGIC PARTNER (Tier 1 - Biggest sponsor, current size is benchmark)
-  if (effectiveTier === 'strategic') {
+  const renderCard = () => {
+    // 1. STRATEGIC PARTNER (Tier 1 - Biggest sponsor, current size is benchmark)
+    if (effectiveTier === 'strategic') {
     return (
       <CardWrapper
         {...wrapperProps}
@@ -255,27 +262,55 @@ function SingleSponsorCard({ sponsor, tier, size = 'default', isRegistrationArea
     );
   }
 
-  // Fallback default
+    // Fallback default
+    return (
+      <CardWrapper
+        {...wrapperProps}
+        className="p-5 sm:p-6 rounded-2xl bg-white border border-[#0E4B75]/20 shadow-sm hover:shadow-xl transition-all duration-300 text-center hover:border-[#D9A441] group flex flex-col items-center justify-center min-h-[120px]"
+      >
+        <div className="min-h-[80px] flex items-center justify-center w-full">
+          {hasLogo ? (
+            <img
+              src={resolveAsset(sponsor.logo)}
+              alt={sponsor.name}
+              onError={() => setImgFailed(true)}
+              className="max-h-16 sm:max-h-20 max-w-[180px] w-auto h-auto object-contain transition-transform duration-300 group-hover:scale-105"
+            />
+          ) : (
+            <h4 className="font-serif-heading text-sm sm:text-base font-bold text-[#0A1E3F]">
+              {sponsor.name}
+            </h4>
+          )}
+        </div>
+      </CardWrapper>
+    );
+  };
+
+  const cardElement = renderCard();
+
+  const shouldRenderSlot = Boolean(sponsor.sub_category) || hasRowSubCategory;
+
+  if (!shouldRenderSlot) {
+    return cardElement;
+  }
+
   return (
-    <CardWrapper
-      {...wrapperProps}
-      className="p-5 sm:p-6 rounded-2xl bg-white border border-[#0E4B75]/20 shadow-sm hover:shadow-xl transition-all duration-300 text-center hover:border-[#D9A441] group flex flex-col items-center justify-center min-h-[120px]"
-    >
-      <div className="min-h-[80px] flex items-center justify-center w-full">
-        {hasLogo ? (
-          <img
-            src={resolveAsset(sponsor.logo)}
-            alt={sponsor.name}
-            onError={() => setImgFailed(true)}
-            className="max-h-16 sm:max-h-20 max-w-[180px] w-auto h-auto object-contain transition-transform duration-300 group-hover:scale-105"
-          />
+    <div className="flex flex-col items-center w-full h-full">
+      <div className="h-7 sm:h-8 mb-2 sm:mb-2.5 flex items-center justify-center text-center shrink-0">
+        {sponsor.sub_category ? (
+          <span className="inline-block text-[11px] sm:text-xs font-bold text-[#0A1E3F] uppercase tracking-wider px-3.5 py-1 bg-white/95 rounded-full border border-[#D9A441]/60 shadow-xs">
+            {sponsor.sub_category}
+          </span>
         ) : (
-          <h4 className="font-serif-heading text-sm sm:text-base font-bold text-[#0A1E3F]">
-            {sponsor.name}
-          </h4>
+          <span className="invisible pointer-events-none select-none text-[11px] sm:text-xs py-1" aria-hidden="true">
+            &nbsp;
+          </span>
         )}
       </div>
-    </CardWrapper>
+      <div className="w-full flex-1 flex flex-col">
+        {cardElement}
+      </div>
+    </div>
   );
 }
 
@@ -313,6 +348,7 @@ export default function SponsorGrid({ sponsors, onOpenRegister }) {
 
               // CASE A: MULTIPLE CATEGORIES SHARING THE SAME ROW (e.g. Lunch & Coffee + Conference Session, Registration Area + Badge & Lanyard, etc.)
               if (isMultiCategoryRow) {
+                const hasRowSubCategory = row.some((s) => Boolean(s.sub_category));
                 const categoryGroups = distinctCategories.map((cat) => ({
                   category: cat,
                   sponsors: row.filter((s) => s.type === cat),
@@ -377,6 +413,7 @@ export default function SponsorGrid({ sponsors, onOpenRegister }) {
                                   key={s.id || idx}
                                   sponsor={s}
                                   tier={group.tier}
+                                  hasRowSubCategory={hasRowSubCategory}
                                 />
                               ))}
                             </div>
@@ -395,6 +432,7 @@ export default function SponsorGrid({ sponsors, onOpenRegister }) {
                 .replace(/sponsor/gi, 'Partner');
               const tier = getTierForRow(rowOrder, rawCategoryName);
               const count = row.length;
+              const hasRowSubCategory = row.some((s) => Boolean(s.sub_category));
               const isGoldOrReg =
                 /strategic|gold|premier|registration|badge|lanyard/i.test(rawCategoryName) ||
                 rowOrder <= 3;
@@ -429,50 +467,65 @@ export default function SponsorGrid({ sponsors, onOpenRegister }) {
                   {/* Sized Card Layout According to Tier */}
                   {tier === 'strategic' && (
                     <div
-                      className={`mx-auto ${
+                      className={`mx-auto items-stretch ${
                         count === 1
                           ? 'max-w-2xl'
                           : count === 2
-                          ? 'grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl'
-                          : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl'
+                          ? 'grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl items-stretch'
+                          : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl items-stretch'
                       }`}
                     >
                       {row.map((s, idx) => (
-                        <SingleSponsorCard key={s.id || idx} sponsor={s} tier="strategic" />
+                        <SingleSponsorCard
+                          key={s.id || idx}
+                          sponsor={s}
+                          tier="strategic"
+                          hasRowSubCategory={hasRowSubCategory}
+                        />
                       ))}
                     </div>
                   )}
 
                   {tier === 'gold' && (
                     <div
-                      className={`mx-auto ${
+                      className={`mx-auto items-stretch ${
                         count === 1
                           ? 'max-w-lg'
                           : count === 2
-                          ? 'grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl'
-                          : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl'
+                          ? 'grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl items-stretch'
+                          : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl items-stretch'
                       }`}
                     >
                       {row.map((s, idx) => (
-                        <SingleSponsorCard key={s.id || idx} sponsor={s} tier="gold" />
+                        <SingleSponsorCard
+                          key={s.id || idx}
+                          sponsor={s}
+                          tier="gold"
+                          hasRowSubCategory={hasRowSubCategory}
+                        />
                       ))}
                     </div>
                   )}
 
                   {(tier === 'registration' || tier === 'lunch') && (
                     <div
-                      className={`mx-auto ${
+                      className={`mx-auto items-stretch ${
                         count === 1
                           ? 'max-w-md'
                           : count === 2
-                          ? 'grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl'
+                          ? 'grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl items-stretch'
                           : count === 3
-                          ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl'
-                          : 'grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-6 max-w-6xl'
+                          ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl items-stretch'
+                          : 'grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-6 max-w-6xl items-stretch'
                       }`}
                     >
                       {row.map((s, idx) => (
-                        <SingleSponsorCard key={s.id || idx} sponsor={s} tier={tier} />
+                        <SingleSponsorCard
+                          key={s.id || idx}
+                          sponsor={s}
+                          tier={tier}
+                          hasRowSubCategory={hasRowSubCategory}
+                        />
                       ))}
                     </div>
                   )}
@@ -485,7 +538,11 @@ export default function SponsorGrid({ sponsors, onOpenRegister }) {
                             key={s.id || idx}
                             className="w-full max-w-[260px] sm:max-w-[310px] md:max-w-[330px]"
                           >
-                            <SingleSponsorCard sponsor={s} tier="tabletop" />
+                            <SingleSponsorCard
+                              sponsor={s}
+                              tier="tabletop"
+                              hasRowSubCategory={hasRowSubCategory}
+                            />
                           </div>
                         ))}
                       </div>
@@ -500,7 +557,11 @@ export default function SponsorGrid({ sponsors, onOpenRegister }) {
                             key={s.id || idx}
                             className="w-full max-w-[220px] sm:max-w-[270px] md:max-w-[290px]"
                           >
-                            <SingleSponsorCard sponsor={s} tier="associate" />
+                            <SingleSponsorCard
+                              sponsor={s}
+                              tier="associate"
+                              hasRowSubCategory={hasRowSubCategory}
+                            />
                           </div>
                         ))}
                       </div>
@@ -508,9 +569,14 @@ export default function SponsorGrid({ sponsors, onOpenRegister }) {
                   )}
 
                   {tier === 'compact' && (
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3.5 sm:gap-4 max-w-7xl mx-auto items-center">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3.5 sm:gap-4 max-w-7xl mx-auto items-stretch">
                       {row.map((s, idx) => (
-                        <SingleSponsorCard key={s.id || idx} sponsor={s} tier="compact" />
+                        <SingleSponsorCard
+                          key={s.id || idx}
+                          sponsor={s}
+                          tier="compact"
+                          hasRowSubCategory={hasRowSubCategory}
+                        />
                       ))}
                     </div>
                   )}
@@ -531,8 +597,9 @@ export default function SponsorGrid({ sponsors, onOpenRegister }) {
                     {sponsors.strategic.map((s, idx) => (
                       <SingleSponsorCard
                         key={idx}
-                        sponsor={{ name: s.name, type: s.role || 'Strategic Partner', logo: s.logo, website_url: s.website_url }}
+                        sponsor={{ name: s.name, type: s.role || 'Strategic Partner', logo: s.logo, website_url: s.website_url, sub_category: s.sub_category }}
                         tier="strategic"
+                        hasRowSubCategory={sponsors.strategic.some((item) => Boolean(item.sub_category))}
                       />
                     ))}
                   </div>
@@ -540,129 +607,146 @@ export default function SponsorGrid({ sponsors, onOpenRegister }) {
               )}
 
               {/* 2. Gold Partner Fallback */}
-              {((sponsors?.gold && sponsors.gold.length > 0) || (sponsors?.premier && sponsors.premier.length > 0)) && (
-                <ScrollReveal className="text-center">
-                  <div className="inline-flex items-center gap-2 mb-4 px-4 py-1.5 bg-[#D9A441]/20 border border-[#D9A441]/50 rounded-full text-xs font-bold uppercase tracking-wider text-[#0A1E3F]">
-                    <Sparkles className="w-3.5 h-3.5 text-[#D9A441]" />
-                    {((sponsors?.gold?.length || 0) + (sponsors?.premier?.length || 0)) > 1 ? 'Gold Partners' : 'Gold Partner'}
-                  </div>
-                  <div className="max-w-lg mx-auto">
-                    {[...(sponsors?.gold || []), ...(sponsors?.premier || [])].map((s, idx) => (
-                      <SingleSponsorCard
-                        key={idx}
-                        sponsor={{ name: s.name, type: s.role || 'Gold Partner', logo: s.logo, website_url: s.website_url }}
-                        tier="gold"
-                      />
-                    ))}
-                  </div>
-                </ScrollReveal>
-              )}
+              {((sponsors?.gold && sponsors.gold.length > 0) || (sponsors?.premier && sponsors.premier.length > 0)) && (() => {
+                const goldList = [...(sponsors?.gold || []), ...(sponsors?.premier || [])];
+                const goldHasSub = goldList.some((item) => Boolean(item.sub_category));
+                return (
+                  <ScrollReveal className="text-center">
+                    <div className="inline-flex items-center gap-2 mb-4 px-4 py-1.5 bg-[#D9A441]/20 border border-[#D9A441]/50 rounded-full text-xs font-bold uppercase tracking-wider text-[#0A1E3F]">
+                      <Sparkles className="w-3.5 h-3.5 text-[#D9A441]" />
+                      {goldList.length > 1 ? 'Gold Partners' : 'Gold Partner'}
+                    </div>
+                    <div className="max-w-lg mx-auto">
+                      {goldList.map((s, idx) => (
+                        <SingleSponsorCard
+                          key={idx}
+                          sponsor={{ name: s.name, type: s.role || 'Gold Partner', logo: s.logo, website_url: s.website_url, sub_category: s.sub_category }}
+                          tier="gold"
+                          hasRowSubCategory={goldHasSub}
+                        />
+                      ))}
+                    </div>
+                  </ScrollReveal>
+                );
+              })()}
 
               {/* 3. Registration Area Partner & Badge and Lanyard Partner Fallback */}
-              {((sponsors?.registration && sponsors.registration.length > 0) || (sponsors?.badge_lanyard && sponsors.badge_lanyard.length > 0)) && (
-                <ScrollReveal className="space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto items-stretch">
-                    {/* Left: Registration Area Partner */}
-                    {sponsors?.registration && sponsors.registration.length > 0 && (
-                      <div className="flex flex-col items-center">
-                        <div className="text-center mb-4">
-                          <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest px-4 py-1.5 rounded-full border shadow-xs text-[#0A1E3F] bg-[#D9A441]/20 border-[#D9A441]/50">
-                            <Sparkles className="w-3.5 h-3.5 text-[#D9A441]" />
-                            Registration Area Partner
-                          </span>
+              {((sponsors?.registration && sponsors.registration.length > 0) || (sponsors?.badge_lanyard && sponsors.badge_lanyard.length > 0)) && (() => {
+                const regCombined = [...(sponsors?.registration || []), ...(sponsors?.badge_lanyard || [])];
+                const regHasSub = regCombined.some((item) => Boolean(item.sub_category));
+                return (
+                  <ScrollReveal className="space-y-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto items-stretch">
+                      {/* Left: Registration Area Partner */}
+                      {sponsors?.registration && sponsors.registration.length > 0 && (
+                        <div className="flex flex-col items-center">
+                          <div className="text-center mb-4">
+                            <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest px-4 py-1.5 rounded-full border shadow-xs text-[#0A1E3F] bg-[#D9A441]/20 border-[#D9A441]/50">
+                              <Sparkles className="w-3.5 h-3.5 text-[#D9A441]" />
+                              Registration Area Partner
+                            </span>
+                          </div>
+                          <div className="w-full flex-1 flex flex-col justify-center">
+                            {sponsors.registration.map((s, idx) => (
+                              <SingleSponsorCard
+                                key={idx}
+                                sponsor={{ name: s.name, type: s.role || 'Registration Area Partner', logo: s.logo, website_url: s.website_url, sub_category: s.sub_category }}
+                                tier="registration"
+                                hasRowSubCategory={regHasSub}
+                              />
+                            ))}
+                          </div>
                         </div>
-                        <div className="w-full flex-1 flex flex-col justify-center">
-                          {sponsors.registration.map((s, idx) => (
-                            <SingleSponsorCard
-                              key={idx}
-                              sponsor={{ name: s.name, type: s.role || 'Registration Area Partner', logo: s.logo, website_url: s.website_url }}
-                              tier="registration"
-                            />
-                          ))}
-                        </div>
-                      </div>
-                    )}
+                      )}
 
-                    {/* Right: Badge and Lanyard Partner */}
-                    {sponsors?.badge_lanyard && sponsors.badge_lanyard.length > 0 && (
-                      <div className="flex flex-col items-center">
-                        <div className="text-center mb-4">
-                          <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest px-4 py-1.5 rounded-full border shadow-xs text-[#0A1E3F] bg-[#D9A441]/20 border-[#D9A441]/50">
-                            <Sparkles className="w-3.5 h-3.5 text-[#D9A441]" />
-                            Badge and Lanyard Partner
-                          </span>
+                      {/* Right: Badge and Lanyard Partner */}
+                      {sponsors?.badge_lanyard && sponsors.badge_lanyard.length > 0 && (
+                        <div className="flex flex-col items-center">
+                          <div className="text-center mb-4">
+                            <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest px-4 py-1.5 rounded-full border shadow-xs text-[#0A1E3F] bg-[#D9A441]/20 border-[#D9A441]/50">
+                              <Sparkles className="w-3.5 h-3.5 text-[#D9A441]" />
+                              Badge and Lanyard Partner
+                            </span>
+                          </div>
+                          <div className="w-full flex-1 flex flex-col justify-center">
+                            {sponsors.badge_lanyard.map((s, idx) => (
+                              <SingleSponsorCard
+                                key={idx}
+                                sponsor={{ name: s.name, type: s.role || 'Badge and Lanyard Partner', logo: s.logo, website_url: s.website_url, sub_category: s.sub_category }}
+                                tier="registration"
+                                hasRowSubCategory={regHasSub}
+                              />
+                            ))}
+                          </div>
                         </div>
-                        <div className="w-full flex-1 flex flex-col justify-center">
-                          {sponsors.badge_lanyard.map((s, idx) => (
-                            <SingleSponsorCard
-                              key={idx}
-                              sponsor={{ name: s.name, type: s.role || 'Badge and Lanyard Partner', logo: s.logo, website_url: s.website_url }}
-                              tier="registration"
-                            />
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </ScrollReveal>
-              )}
+                      )}
+                    </div>
+                  </ScrollReveal>
+                );
+              })()}
 
               {/* 4. Lunch & Coffee Partners & Conference Session Partner Fallback */}
-              {((sponsors?.lunch_coffee && sponsors.lunch_coffee.length > 0) || (sponsors?.conference_session && sponsors.conference_session.length > 0)) && (
-                <ScrollReveal className="space-y-4">
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-6xl mx-auto items-stretch">
-                    {/* Left: Lunch & Coffee */}
-                    {sponsors?.lunch_coffee && sponsors.lunch_coffee.length > 0 && (
-                      <div className="flex flex-col items-center">
-                        <div className="text-center mb-4">
-                          <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest px-4 py-1.5 rounded-full border shadow-xs text-[#0A1E3F] bg-[#1D63ED]/15 border-[#1D63ED]/40">
-                            <Sparkles className="w-3.5 h-3.5 text-[#1D63ED]" />
-                            {sponsors.lunch_coffee.length > 1 ? 'Lunch & Coffee Partners' : 'Lunch & Coffee Partner'}
-                          </span>
+              {((sponsors?.lunch_coffee && sponsors.lunch_coffee.length > 0) || (sponsors?.conference_session && sponsors.conference_session.length > 0)) && (() => {
+                const lunchCombined = [...(sponsors?.lunch_coffee || []), ...(sponsors?.conference_session || [])];
+                const lunchHasSub = lunchCombined.some((item) => Boolean(item.sub_category));
+                return (
+                  <ScrollReveal className="space-y-4">
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-6xl mx-auto items-stretch">
+                      {/* Left: Lunch & Coffee */}
+                      {sponsors?.lunch_coffee && sponsors.lunch_coffee.length > 0 && (
+                        <div className="flex flex-col items-center">
+                          <div className="text-center mb-4">
+                            <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest px-4 py-1.5 rounded-full border shadow-xs text-[#0A1E3F] bg-[#1D63ED]/15 border-[#1D63ED]/40">
+                              <Sparkles className="w-3.5 h-3.5 text-[#1D63ED]" />
+                              {sponsors.lunch_coffee.length > 1 ? 'Lunch & Coffee Partners' : 'Lunch & Coffee Partner'}
+                            </span>
+                          </div>
+                          <div className={`w-full flex-1 ${
+                            sponsors.lunch_coffee.length === 1
+                              ? 'w-full max-w-md mx-auto h-full flex flex-col justify-center'
+                              : 'grid grid-cols-1 sm:grid-cols-2 gap-4 w-full h-full items-stretch'
+                          }`}>
+                            {sponsors.lunch_coffee.map((s, idx) => (
+                              <SingleSponsorCard
+                                key={idx}
+                                sponsor={{ name: s.name, type: s.role || 'Lunch & Coffee Partner', logo: s.logo, website_url: s.website_url, sub_category: s.sub_category }}
+                                tier="lunch"
+                                hasRowSubCategory={lunchHasSub}
+                              />
+                            ))}
+                          </div>
                         </div>
-                        <div className={`w-full flex-1 ${
-                          sponsors.lunch_coffee.length === 1
-                            ? 'w-full max-w-md mx-auto h-full flex flex-col justify-center'
-                            : 'grid grid-cols-1 sm:grid-cols-2 gap-4 w-full h-full items-stretch'
-                        }`}>
-                          {sponsors.lunch_coffee.map((s, idx) => (
-                            <SingleSponsorCard
-                              key={idx}
-                              sponsor={{ name: s.name, type: s.role || 'Lunch & Coffee Partner', logo: s.logo, website_url: s.website_url }}
-                              tier="lunch"
-                            />
-                          ))}
-                        </div>
-                      </div>
-                    )}
+                      )}
 
-                    {/* Right: Conference Session Partner */}
-                    {sponsors?.conference_session && sponsors.conference_session.length > 0 && (
-                      <div className="flex flex-col items-center">
-                        <div className="text-center mb-4">
-                          <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest px-4 py-1.5 rounded-full border shadow-xs text-[#0A1E3F] bg-[#1D63ED]/15 border-[#1D63ED]/40">
-                            <Sparkles className="w-3.5 h-3.5 text-[#1D63ED]" />
-                            {sponsors.conference_session.length > 1 ? 'Conference Session Partners' : 'Conference Session Partner'}
-                          </span>
+                      {/* Right: Conference Session Partner */}
+                      {sponsors?.conference_session && sponsors.conference_session.length > 0 && (
+                        <div className="flex flex-col items-center">
+                          <div className="text-center mb-4">
+                            <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest px-4 py-1.5 rounded-full border shadow-xs text-[#0A1E3F] bg-[#1D63ED]/15 border-[#1D63ED]/40">
+                              <Sparkles className="w-3.5 h-3.5 text-[#1D63ED]" />
+                              {sponsors.conference_session.length > 1 ? 'Conference Session Partners' : 'Conference Session Partner'}
+                            </span>
+                          </div>
+                          <div className={`w-full flex-1 ${
+                            sponsors.conference_session.length === 1
+                              ? 'w-full max-w-md mx-auto h-full flex flex-col justify-center'
+                              : 'grid grid-cols-1 sm:grid-cols-2 gap-4 w-full h-full items-stretch'
+                          }`}>
+                            {sponsors.conference_session.map((s, idx) => (
+                              <SingleSponsorCard
+                                key={idx}
+                                sponsor={{ name: s.name, type: s.role || 'Conference Session Partner', logo: s.logo, website_url: s.website_url, sub_category: s.sub_category }}
+                                tier="lunch"
+                                hasRowSubCategory={lunchHasSub}
+                              />
+                            ))}
+                          </div>
                         </div>
-                        <div className={`w-full flex-1 ${
-                          sponsors.conference_session.length === 1
-                            ? 'w-full max-w-md mx-auto h-full flex flex-col justify-center'
-                            : 'grid grid-cols-1 sm:grid-cols-2 gap-4 w-full h-full items-stretch'
-                        }`}>
-                          {sponsors.conference_session.map((s, idx) => (
-                            <SingleSponsorCard
-                              key={idx}
-                              sponsor={{ name: s.name, type: s.role || 'Conference Session Partner', logo: s.logo, website_url: s.website_url }}
-                              tier="lunch"
-                            />
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </ScrollReveal>
-              )}
+                      )}
+                    </div>
+                  </ScrollReveal>
+                );
+              })()}
 
               {/* 5. Table Top Partner Fallback */}
               {sponsors?.table_top && sponsors.table_top.length > 0 && (
@@ -675,8 +759,9 @@ export default function SponsorGrid({ sponsors, onOpenRegister }) {
                       {sponsors.table_top.map((s, idx) => (
                         <div key={idx} className="w-full max-w-[260px] sm:max-w-[310px] md:max-w-[330px]">
                           <SingleSponsorCard
-                            sponsor={{ name: s.name, type: s.role || 'Table Top Partner', logo: s.logo, website_url: s.website_url }}
+                            sponsor={{ name: s.name, type: s.role || 'Table Top Partner', logo: s.logo, website_url: s.website_url, sub_category: s.sub_category }}
                             tier="tabletop"
+                            hasRowSubCategory={sponsors.table_top.some((item) => Boolean(item.sub_category))}
                           />
                         </div>
                       ))}
@@ -696,8 +781,9 @@ export default function SponsorGrid({ sponsors, onOpenRegister }) {
                       {sponsors.associate.map((s, idx) => (
                         <div key={idx} className="w-full max-w-[220px] sm:max-w-[270px] md:max-w-[290px]">
                           <SingleSponsorCard
-                            sponsor={{ name: s.name, type: s.role || 'Associate Partner', logo: s.logo, website_url: s.website_url }}
+                            sponsor={{ name: s.name, type: s.role || 'Associate Partner', logo: s.logo, website_url: s.website_url, sub_category: s.sub_category }}
                             tier="associate"
+                            hasRowSubCategory={sponsors.associate.some((item) => Boolean(item.sub_category))}
                           />
                         </div>
                       ))}
@@ -707,24 +793,29 @@ export default function SponsorGrid({ sponsors, onOpenRegister }) {
               )}
 
               {/* 7. Consolidated PROMOTING ORGANISATIONS Fallback */}
-              {((sponsors?.promoting && sponsors.promoting.length > 0) || (sponsors?.supporting && sponsors.supporting.length > 0)) && (
-                <ScrollReveal className="pt-8 border-t border-gray-200 space-y-6">
-                  <div className="text-center">
-                    <h3 className="font-serif-heading text-lg sm:text-xl font-bold text-[#0A1E3F] tracking-wider uppercase mb-2">
-                      PROMOTING ORGANISATIONS
-                    </h3>
-                  </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 sm:gap-4 max-w-7xl mx-auto items-center">
-                    {[...(sponsors?.promoting || []), ...(sponsors?.supporting || [])].map((s, idx) => (
-                      <SingleSponsorCard
-                        key={`promo-${idx}`}
-                        sponsor={{ name: s.name, type: 'Promoting Organisation', logo: s.logo, website_url: s.website_url }}
-                        tier="compact"
-                      />
-                    ))}
-                  </div>
-                </ScrollReveal>
-              )}
+              {((sponsors?.promoting && sponsors.promoting.length > 0) || (sponsors?.supporting && sponsors.supporting.length > 0)) && (() => {
+                const promoList = [...(sponsors?.promoting || []), ...(sponsors?.supporting || [])];
+                const promoHasSub = promoList.some((item) => Boolean(item.sub_category));
+                return (
+                  <ScrollReveal className="pt-8 border-t border-gray-200 space-y-6">
+                    <div className="text-center">
+                      <h3 className="font-serif-heading text-lg sm:text-xl font-bold text-[#0A1E3F] tracking-wider uppercase mb-2">
+                        PROMOTING ORGANISATIONS
+                      </h3>
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 sm:gap-4 max-w-7xl mx-auto items-stretch">
+                      {promoList.map((s, idx) => (
+                        <SingleSponsorCard
+                          key={`promo-${idx}`}
+                          sponsor={{ name: s.name, type: 'Promoting Organisation', logo: s.logo, website_url: s.website_url, sub_category: s.sub_category }}
+                          tier="compact"
+                          hasRowSubCategory={promoHasSub}
+                        />
+                      ))}
+                    </div>
+                  </ScrollReveal>
+                );
+              })()}
             </>
           )}
         </div>

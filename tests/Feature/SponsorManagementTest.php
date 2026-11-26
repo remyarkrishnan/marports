@@ -252,4 +252,81 @@ class SponsorManagementTest extends TestCase
             'name' => 'Active Category',
         ]);
     }
+
+    public function test_admin_can_create_sponsor_with_optional_sub_category(): void
+    {
+        $user = User::first() ?? User::factory()->create();
+
+        $response = $this->actingAs($user)->from(route('admin.sponsors'))->post(route('admin.sponsors.store'), [
+            'type' => 'Lunch & Coffee Partner',
+            'sub_category' => 'Executive Lunch Sponsor',
+            'name' => 'Gourmet Marine Catering',
+            'description' => 'Official hospitality partner',
+            'website_url' => 'https://example.com/catering',
+            'sort_order' => 4,
+            'is_active' => true,
+        ]);
+
+        $response->assertRedirect(route('admin.sponsors'));
+        $this->assertDatabaseHas('sponsors', [
+            'name' => 'Gourmet Marine Catering',
+            'type' => 'Lunch & Coffee Partner',
+            'sub_category' => 'Executive Lunch Sponsor',
+            'sort_order' => 4,
+        ]);
+    }
+
+    public function test_admin_can_update_sponsor_sub_category(): void
+    {
+        $user = User::first() ?? User::factory()->create();
+        $sponsor = Sponsor::create([
+            'name' => 'Maritime Tech Corp',
+            'type' => 'Gold Partner',
+            'sort_order' => 2,
+            'is_active' => true,
+        ]);
+
+        $response = $this->actingAs($user)->post(route('admin.sponsors.update', $sponsor), [
+            'type' => 'Gold Partner',
+            'sub_category' => 'Digital Navigation Partner',
+            'name' => 'Maritime Tech Corp Updated',
+            'sort_order' => 2,
+            'is_active' => true,
+        ]);
+
+        $response->assertRedirect();
+        $sponsor->refresh();
+        $this->assertEquals('Digital Navigation Partner', $sponsor->sub_category);
+        $this->assertEquals('Maritime Tech Corp Updated', $sponsor->name);
+    }
+
+    public function test_admin_sponsors_page_provides_existing_sub_categories_list(): void
+    {
+        $user = User::first() ?? User::factory()->create();
+
+        Sponsor::create([
+            'name' => 'Partner A',
+            'type' => 'Lunch & Coffee Partner',
+            'sub_category' => 'Executive Lunch',
+            'sort_order' => 4,
+            'is_active' => true,
+        ]);
+
+        Sponsor::create([
+            'name' => 'Partner B',
+            'type' => 'Lunch & Coffee Partner',
+            'sub_category' => 'Coffee Break',
+            'sort_order' => 4,
+            'is_active' => true,
+        ]);
+
+        $response = $this->actingAs($user)->get(route('admin.sponsors'));
+
+        $response->assertStatus(200);
+        $response->assertInertia(fn ($page) => $page
+            ->component('Admin/Sponsors')
+            ->has('existingSubCategories')
+            ->where('existingSubCategories', ['Coffee Break', 'Executive Lunch'])
+        );
+    }
 }

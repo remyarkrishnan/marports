@@ -30,7 +30,7 @@ import {
 } from 'lucide-react';
 import { resolveAsset } from '../../utils/asset';
 
-export default function Sponsors({ sponsors = [], metrics = {}, existingTypes = [], categories = [] }) {
+export default function Sponsors({ sponsors = [], metrics = {}, existingTypes = [], categories = [], existingSubCategories = [] }) {
   const { flash } = usePage().props;
 
   // Search & Filter state
@@ -38,6 +38,13 @@ export default function Sponsors({ sponsors = [], metrics = {}, existingTypes = 
   const [selectedTypeFilter, setSelectedTypeFilter] = useState('ALL');
   const [selectedStatusFilter, setSelectedStatusFilter] = useState('ALL');
   const [viewMode, setViewMode] = useState('grouped'); // 'grouped' or 'table'
+
+  // Available sub-categories aggregated from existing DB records + controller suggestions
+  const allAvailableSubCategories = useMemo(() => {
+    const fromSponsors = sponsors.map((s) => s.sub_category).filter(Boolean);
+    const combined = [...existingSubCategories, ...fromSponsors];
+    return Array.from(new Set(combined.map((s) => s.trim()))).filter(Boolean).sort();
+  }, [sponsors, existingSubCategories]);
 
   // Sponsor Modal states
   const [modalOpen, setModalOpen] = useState(false);
@@ -218,6 +225,7 @@ export default function Sponsors({ sponsors = [], metrics = {}, existingTypes = 
   const form = useForm({
     type: 'Strategic Partner',
     custom_type: '',
+    sub_category: '',
     name: '',
     description: '',
     website_url: '',
@@ -260,6 +268,7 @@ export default function Sponsors({ sponsors = [], metrics = {}, existingTypes = 
     form.setData({
       type: isCustom ? 'CUSTOM' : typeToUse,
       custom_type: isCustom ? typeToUse : '',
+      sub_category: '',
       name: '',
       description: '',
       website_url: '',
@@ -282,6 +291,7 @@ export default function Sponsors({ sponsors = [], metrics = {}, existingTypes = 
     form.setData({
       type: isCustom ? 'CUSTOM' : sponsor.type,
       custom_type: isCustom ? sponsor.type : '',
+      sub_category: sponsor.sub_category || '',
       name: sponsor.name || '',
       description: sponsor.description || '',
       website_url: sponsor.website_url || '',
@@ -367,6 +377,7 @@ export default function Sponsors({ sponsors = [], metrics = {}, existingTypes = 
         !searchQuery ||
         sponsor.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         (sponsor.description && sponsor.description.toLowerCase().includes(searchQuery.toLowerCase())) ||
+        (sponsor.sub_category && sponsor.sub_category.toLowerCase().includes(searchQuery.toLowerCase())) ||
         sponsor.type.toLowerCase().includes(searchQuery.toLowerCase());
 
       const matchesType =
@@ -800,9 +811,16 @@ export default function Sponsors({ sponsors = [], metrics = {}, existingTypes = 
                             </span>
                           </div>
 
-                          {/* Sponsor Type Badge */}
-                          <div className="inline-block px-2.5 py-0.5 rounded-md bg-[#112344] border border-[#1E3A68] text-[10px] font-bold uppercase tracking-wider text-[#D9A441] mb-2">
-                            {sponsor.type}
+                          {/* Sponsor Type & Sub Category Badge */}
+                          <div className="flex flex-wrap items-center gap-1.5 mb-2">
+                            <div className="inline-block px-2.5 py-0.5 rounded-md bg-[#112344] border border-[#1E3A68] text-[10px] font-bold uppercase tracking-wider text-[#D9A441]">
+                              {sponsor.type}
+                            </div>
+                            {sponsor.sub_category && (
+                              <div className="inline-block px-2 py-0.5 rounded-md bg-purple-600/20 border border-purple-500/30 text-[10px] font-semibold text-purple-300">
+                                Sub: {sponsor.sub_category}
+                              </div>
+                            )}
                           </div>
 
                           {/* Name */}
@@ -949,6 +967,14 @@ export default function Sponsors({ sponsors = [], metrics = {}, existingTypes = 
                         <span className="px-2 py-0.5 rounded bg-[#112344] text-[#D9A441] border border-[#1E3A68] font-semibold">
                           {sponsor.type}
                         </span>
+                        {sponsor.sub_category && (
+                          <div className="text-[10px] text-purple-300 font-medium mt-1 flex items-center gap-1">
+                            <span className="text-slate-400">Sub:</span>
+                            <span className="px-1.5 py-0.2 rounded bg-purple-600/20 border border-purple-500/30">
+                              {sponsor.sub_category}
+                            </span>
+                          </div>
+                        )}
                       </td>
                       <td className="py-3 px-4 text-slate-400 max-w-xs truncate">
                         {sponsor.description || '—'}
@@ -1158,6 +1184,64 @@ export default function Sponsors({ sponsors = [], metrics = {}, existingTypes = 
                     </div>
                   );
                 })()}
+              </div>
+
+              {/* Sub Category (Optional - Title on Website above this specific partner) */}
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
+                    <span>Sub Category</span>
+                    <span className="text-[10px] text-purple-400 font-normal lowercase">(optional title on website)</span>
+                  </label>
+                  {form.data.sub_category && (
+                    <button
+                      type="button"
+                      onClick={() => form.setData('sub_category', '')}
+                      className="text-[11px] text-slate-400 hover:text-rose-400 cursor-pointer"
+                    >
+                      Clear
+                    </button>
+                  )}
+                </div>
+
+                <div className="relative">
+                  <input
+                    type="text"
+                    list="partner-sub-categories"
+                    value={form.data.sub_category}
+                    onChange={(e) => form.setData('sub_category', e.target.value)}
+                    placeholder="e.g. Executive Lunch Partner, Networking Break, Day 1 Session..."
+                    className="w-full px-3 py-2 rounded-xl bg-[#081120] border border-[#152747] text-white text-xs focus:outline-none focus:border-purple-500 placeholder:text-slate-500"
+                  />
+                  <datalist id="partner-sub-categories">
+                    {allAvailableSubCategories.map((sub) => (
+                      <option key={sub} value={sub} />
+                    ))}
+                  </datalist>
+                </div>
+
+                {allAvailableSubCategories.length > 0 && (
+                  <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                    <span className="text-[10px] text-slate-400">Previously used:</span>
+                    {allAvailableSubCategories.slice(0, 10).map((sub) => (
+                      <button
+                        key={sub}
+                        type="button"
+                        onClick={() => form.setData('sub_category', sub)}
+                        className={`text-[10px] px-2 py-0.5 rounded-lg border transition-colors cursor-pointer ${
+                          form.data.sub_category === sub
+                            ? 'bg-purple-600/30 text-purple-200 border-purple-500/50 font-bold'
+                            : 'bg-[#081120] text-slate-300 border-[#152747] hover:border-purple-500/40 hover:text-white'
+                        }`}
+                      >
+                        {sub}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <p className="mt-1 text-[11px] text-slate-400">
+                  Enter or select a sub-category. On the website, this will be displayed as a title directly above this partner only.
+                </p>
               </div>
 
               {/* Sponsor Name */}
