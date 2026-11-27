@@ -51,6 +51,7 @@ export default function Home({
   pastEdition2026,
   contentOverrides = {},
   menuLabels = {},
+  galleryImages = [],
 }) {
   const { siteLogo } = usePage().props;
   const logoUrl = resolveAsset(siteLogo || '/new/images/logo.png');
@@ -936,7 +937,7 @@ export default function Home({
       <AwardsSection awardCategories={awardCategories} onOpenNominate={handleOpenRegister} />
 
       {/* 13. Summit Gallery (#gallery) */}
-      <GallerySection />
+      <GallerySection images={galleryImages} />
 
       {/* 14. Events & News (#events-news) */}
       <EventsNewsSection onOpenRegister={handleOpenRegister} />

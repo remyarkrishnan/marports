@@ -7,6 +7,7 @@ use App\Mail\RegistrationReceivedMail;
 use App\Models\AdvisoryBoardMember;
 use App\Models\CmsPage;
 use App\Models\CmsSetting;
+use App\Models\GalleryImage;
 use App\Models\Registration;
 use App\Models\Speaker;
 use App\Models\Sponsor;
@@ -288,6 +289,20 @@ class SummitController extends Controller
         }
         $menuLabels = $allPublishedPages->pluck('menu_label', 'slug')->toArray();
 
+        $galleryImages = [];
+        try {
+            $galleryImages = GalleryImage::active()->get()->toArray();
+        } catch (\Throwable $e) {
+            // fallback if table query fails
+        }
+
+        if (empty($galleryImages)) {
+            $manifestPath = public_path('images/gallery/manifest.json');
+            if (file_exists($manifestPath)) {
+                $galleryImages = json_decode(file_get_contents($manifestPath), true) ?: [];
+            }
+        }
+
         return Inertia::render('Home', [
             'eventDetails' => $eventDetails,
             'conferenceTopics' => $conferenceTopics,
@@ -300,6 +315,32 @@ class SummitController extends Controller
             'awardCategories' => $awardCategories,
             'pastEdition2026' => $pastEdition2026,
             'contentOverrides' => $contentOverrides,
+            'menuLabels' => $menuLabels,
+            'galleryImages' => $galleryImages,
+        ]);
+    }
+
+    public function gallery()
+    {
+        $galleryImages = [];
+        try {
+            $galleryImages = GalleryImage::active()->get()->toArray();
+        } catch (\Throwable $e) {
+            // fallback
+        }
+
+        if (empty($galleryImages)) {
+            $manifestPath = public_path('images/gallery/manifest.json');
+            if (file_exists($manifestPath)) {
+                $galleryImages = json_decode(file_get_contents($manifestPath), true) ?: [];
+            }
+        }
+
+        $allPublishedPages = CmsPage::where('status', 'published')->get();
+        $menuLabels = $allPublishedPages->pluck('menu_label', 'slug')->toArray();
+
+        return Inertia::render('Gallery', [
+            'galleryImages' => $galleryImages,
             'menuLabels' => $menuLabels,
         ]);
     }

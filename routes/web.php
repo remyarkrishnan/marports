@@ -9,6 +9,8 @@ use App\Http\Controllers\Admin\AdminSettingController;
 use App\Http\Controllers\Admin\AdminSpeakerController;
 use App\Http\Controllers\Admin\AdminSponsorController;
 use App\Http\Controllers\SummitController;
+use App\Services\GallerySyncService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
 
@@ -20,6 +22,7 @@ Route::get('/conference-topics/agenda', fn () => redirect()->to(url('/#panels'))
 Route::get('/conference-topics/advisory-board', fn () => redirect()->to(url('/#advisory-board')))->name('conference.advisory');
 Route::get('/speaker-bio/{id}', [SummitController::class, 'speakerBio'])->name('speaker.bio');
 Route::get('/panel-chair-bio/{id}', [SummitController::class, 'panelChairBio'])->name('panel_chair.bio');
+Route::get('/gallery', [SummitController::class, 'gallery'])->name('gallery');
 Route::post('/register', [SummitController::class, 'register'])->name('register');
 
 // CMS Authentication
@@ -164,5 +167,34 @@ Route::get('/seed-badge-sponsor', function () {
         return '<h3>Badge & Lanyard Sponsor Seeded Successfully:</h3><pre>'.Artisan::output().'</pre>';
     } catch (Exception $e) {
         return '<h3>Error running seeder:</h3>'.$e->getMessage();
+    }
+});
+
+Route::get('/run-gallery-sync', function (Request $request, GallerySyncService $syncService) {
+    try {
+        $limit = $request->query('limit');
+        $limitVal = $limit !== null && $limit !== '' ? (int) $limit : null;
+        $url = $request->query('url');
+
+        $output = [];
+        $result = $syncService->sync($limitVal, $url, function ($msg) use (&$output) {
+            $output[] = htmlspecialchars($msg);
+        });
+
+        $statusColor = $result['success'] ? 'green' : 'red';
+        $statusText = $result['success'] ? 'SUCCESS' : 'FAILED';
+
+        $html = '<div style="font-family:sans-serif;max-width:800px;margin:30px auto;padding:24px;border:1px solid #e2e8f0;border-radius:12px;background:#ffffff;box-shadow:0 4px 6px -1px rgba(0,0,0,0.1);">';
+        $html .= '<h2 style="color:#0A1E3F;margin-top:0;">Google Photos Gallery Sync</h2>';
+        $html .= '<p><b>Status:</b> <span style="color:'.$statusColor.';font-weight:bold;">'.$statusText.'</span></p>';
+        $html .= '<p><b>Total Photos in Album:</b> '.($result['total_found'] ?? 0).'</p>';
+        $html .= '<p><b>Downloaded & Stored:</b> '.($result['downloaded'] ?? 0).'</p>';
+        $html .= '<h3>Execution Log:</h3><pre style="background:#f8fafc;padding:12px;border:1px solid #cbd5e1;border-radius:8px;overflow-x:auto;font-size:13px;line-height:1.5;">'.implode("\n", $output).'</pre>';
+        $html .= '<p style="margin-top:20px;"><a href="'.url('/#gallery').'" style="display:inline-block;padding:10px 18px;background:#0A1E3F;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;">View Gallery on Website &rarr;</a></p>';
+        $html .= '</div>';
+
+        return $html;
+    } catch (Throwable $e) {
+        return '<h3>Error running gallery sync:</h3><p style="color:red">'.htmlspecialchars($e->getMessage()).'</p>';
     }
 });
